@@ -1,0 +1,496 @@
+import React from 'react';
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Settings, Plus } from 'lucide-react-native';
+import Colors from '@/constants/colors';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+// Import widgets
+import MorningDashboardWidget from '@/components/widgets/MorningDashboardWidget';
+import FocusTimerWidget from '@/components/widgets/FocusTimerWidget';
+import BreathingExerciseWidget from '@/components/widgets/BreathingExerciseWidget';
+import WaterTrackerWidget from '@/components/widgets/WaterTrackerWidget';
+import RoutineProgressWidget from '@/components/widgets/RoutineProgressWidget';
+import CognitiveStageWidget from '@/components/widgets/CognitiveStageWidget';
+import MoodGratitudeWidget from '@/components/widgets/MoodGratitudeWidget';
+import SmartAlarmWidget from '@/components/widgets/SmartAlarmWidget';
+import TaskWidget from '@/components/widgets/TaskWidget';
+import ReminderWidget from '@/components/widgets/ReminderWidget';
+import HabitTrackerWidget from '@/components/widgets/HabitTrackerWidget';
+import JournalWidget from '@/components/widgets/JournalWidget';
+import BadgeProgressWidget from '@/components/widgets/BadgeProgressWidget';
+import ProductivityStatsWidget from '@/components/widgets/ProductivityStatsWidget';
+import QuoteWidget from '@/components/widgets/QuoteWidget';
+import CalendarWidget from '@/components/widgets/CalendarWidget';
+import VoiceNoteWidget from '@/components/widgets/VoiceNoteWidget';
+import SunlightSyncWidget from '@/components/widgets/SunlightSyncWidget';
+import MoodMusicWidget from '@/components/widgets/MoodMusicWidget';
+import WindDownProtocolWidget from '@/components/widgets/WindDownProtocolWidget';
+import VoiceAssistantWidget from '@/components/widgets/VoiceAssistantWidget';
+import PeriodTrackerWidget from '@/components/widgets/PeriodTrackerWidget';
+import MindCheckInWidget from '@/components/widgets/MindCheckInWidget';
+
+export default function WidgetsScreen() {
+  const router = useRouter();
+  const [activeCategory, setActiveCategory] = React.useState('all');
+  
+  const categories = [
+    { id: 'all', name: 'All Widgets' },
+    { id: 'morning', name: 'Morning' },
+    { id: 'productivity', name: 'Productivity' },
+    { id: 'wellness', name: 'Wellness' },
+    { id: 'evening', name: 'Evening' },
+    { id: 'tracking', name: 'Tracking' },
+    { id: 'voice', name: 'Voice' },
+  ];
+  
+  // Widget definitions with categories
+  const widgets = [
+    { 
+      id: 'morning-dashboard', 
+      title: 'Morning Dashboard', 
+      description: 'Get a quick overview of your day right from your home screen',
+      component: MorningDashboardWidget,
+      sizes: ['Small', 'Medium', 'Large'],
+      category: 'morning'
+    },
+    { 
+      id: 'task', 
+      title: 'Task Widget', 
+      description: 'View and complete tasks without opening the app',
+      component: TaskWidget,
+      sizes: ['Small', 'Medium', 'Large'],
+      category: 'productivity'
+    },
+    { 
+      id: 'reminder', 
+      title: 'Reminder Widget', 
+      description: 'Stay on top of important reminders throughout the day',
+      component: ReminderWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'productivity'
+    },
+    { 
+      id: 'habit-tracker', 
+      title: 'Habit Tracker', 
+      description: 'Track your daily habits and build streaks',
+      component: HabitTrackerWidget,
+      sizes: ['Small', 'Medium', 'Large'],
+      category: 'tracking'
+    },
+    { 
+      id: 'journal', 
+      title: 'Journal Widget', 
+      description: 'Quick access to journal entries and prompts',
+      component: JournalWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'wellness'
+    },
+    { 
+      id: 'badge-progress', 
+      title: 'Badge Progress', 
+      description: 'Track your progress towards earning badges',
+      component: BadgeProgressWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'tracking'
+    },
+    { 
+      id: 'productivity-stats', 
+      title: 'Productivity Stats', 
+      description: 'View your productivity metrics at a glance',
+      component: ProductivityStatsWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'productivity'
+    },
+    { 
+      id: 'quote', 
+      title: 'Daily Quote', 
+      description: 'Get inspired with a daily quote',
+      component: QuoteWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'wellness'
+    },
+    { 
+      id: 'calendar', 
+      title: 'Calendar Widget', 
+      description: 'View your upcoming events and schedule',
+      component: CalendarWidget,
+      sizes: ['Small', 'Medium', 'Large'],
+      category: 'productivity'
+    },
+    { 
+      id: 'focus-timer', 
+      title: 'Focus Timer', 
+      description: 'Start and monitor focus sessions directly from your home screen',
+      component: FocusTimerWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'productivity'
+    },
+    { 
+      id: 'breathing', 
+      title: 'Breathing Exercise', 
+      description: 'Quick access to breathing exercises for stress relief',
+      component: BreathingExerciseWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'wellness'
+    },
+    { 
+      id: 'water-tracker', 
+      title: 'Water Tracker', 
+      description: 'Track your water intake throughout the day',
+      component: WaterTrackerWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'wellness'
+    },
+    { 
+      id: 'routine-progress', 
+      title: 'Routine Progress', 
+      description: 'Track your daily routine progress and complete tasks',
+      component: RoutineProgressWidget,
+      sizes: ['Small', 'Medium', 'Large'],
+      category: 'tracking'
+    },
+    { 
+      id: 'cognitive-stage', 
+      title: 'Cognitive Stage', 
+      description: 'View and change your cognitive stage throughout the day',
+      component: CognitiveStageWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'tracking'
+    },
+    { 
+      id: 'mood-gratitude', 
+      title: 'Mood & Gratitude', 
+      description: 'Log your mood and gratitude entries quickly',
+      component: MoodGratitudeWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'wellness'
+    },
+    { 
+      id: 'smart-alarm', 
+      title: 'Smart Alarm', 
+      description: 'View and manage your upcoming alarms',
+      component: SmartAlarmWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'morning'
+    },
+    { 
+      id: 'voice-note', 
+      title: 'Voice Note to Text', 
+      description: 'Record voice notes and convert them to journal entries',
+      component: VoiceNoteWidget,
+      sizes: ['Small', 'Medium', 'Large'],
+      category: 'voice'
+    },
+    { 
+      id: 'sunlight-sync', 
+      title: 'Sunlight Sync', 
+      description: 'Get reminders for optimal sunlight exposure times',
+      component: SunlightSyncWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'wellness'
+    },
+    { 
+      id: 'mood-music', 
+      title: 'Mood-Based Music', 
+      description: 'Get playlist recommendations based on your mood',
+      component: MoodMusicWidget,
+      sizes: ['Small', 'Medium'],
+      category: 'wellness'
+    },
+    { 
+      id: 'wind-down', 
+      title: 'Wind-Down Protocol', 
+      description: 'Follow your customized evening routine for better sleep',
+      component: WindDownProtocolWidget,
+      sizes: ['Small', 'Medium', 'Large'],
+      category: 'evening'
+    },
+    { 
+      id: 'voice-assistant', 
+      title: 'Voice Assistant', 
+      description: 'Ask questions and get information about your day hands-free',
+      component: VoiceAssistantWidget,
+      sizes: ['Small', 'Medium', 'Large'],
+      category: 'voice'
+    },
+    { 
+      id: 'period-tracker', 
+      title: 'Period Tracker', 
+      description: 'Track your menstrual cycle and get predictions for your next period',
+      component: PeriodTrackerWidget,
+      sizes: ['Small', 'Medium', 'Large'],
+      category: 'wellness'
+    },
+    { 
+      id: 'mind-check-in', 
+      title: 'Mind Check-In', 
+      description: 'Quick mental check-ins to improve self-awareness and emotional regulation',
+      component: MindCheckInWidget,
+      sizes: ['Small', 'Medium', 'Large'],
+      category: 'wellness'
+    },
+  ];
+  
+  // Filter widgets based on active category
+  const filteredWidgets = activeCategory === 'all' 
+    ? widgets 
+    : widgets.filter(widget => widget.category === activeCategory);
+  
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <ScrollView 
+        style={styles.scrollView}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <Text style={styles.title}>Widgets</Text>
+          <Pressable 
+            style={styles.settingsButton}
+            onPress={() => router.push('/settings')}
+          >
+            <Settings size={20} color={Colors.light.text} />
+          </Pressable>
+        </View>
+        
+        <Text style={styles.subtitle}>
+          Add these widgets to your home screen for quick access
+        </Text>
+        
+        <View style={styles.categoriesContainer}>
+          <ScrollView 
+            horizontal 
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoriesContent}
+          >
+            {categories.map(category => (
+              <Pressable 
+                key={category.id}
+                style={[
+                  styles.categoryChip,
+                  activeCategory === category.id && styles.activeCategory
+                ]}
+                onPress={() => setActiveCategory(category.id)}
+              >
+                <Text 
+                  style={
+                    activeCategory === category.id 
+                      ? styles.activeCategoryText 
+                      : styles.categoryText
+                  }
+                >
+                  {category.name}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+        
+        {filteredWidgets.map(widget => (
+          <View key={widget.id} style={styles.section}>
+            <Text style={styles.sectionTitle}>{widget.title}</Text>
+            <Text style={styles.sectionDescription}>
+              {widget.description}
+            </Text>
+            
+            <View style={styles.widgetPreview}>
+              <widget.component />
+            </View>
+            
+            <View style={styles.widgetSizes}>
+              <Text style={styles.sizesTitle}>Available sizes:</Text>
+              <View style={styles.sizeChips}>
+                {widget.sizes.map(size => (
+                  <View key={size} style={styles.sizeChip}>
+                    <Text style={styles.sizeText}>{size}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+            
+            <Pressable style={styles.addButton}>
+              <Plus size={16} color="white" />
+              <Text style={styles.addButtonText}>Add to Home Screen</Text>
+            </Pressable>
+          </View>
+        ))}
+        
+        <View style={styles.compactSection}>
+          <Text style={styles.compactSectionTitle}>Compact Previews</Text>
+          
+          <View style={styles.compactGrid}>
+            {widgets.map(widget => (
+              <View key={`compact-${widget.id}`} style={styles.compactItem}>
+                <widget.component compact />
+              </View>
+            ))}
+          </View>
+        </View>
+        
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>
+            Widgets are available on iOS 14+ and Android 12+
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.light.background,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  content: {
+    padding: 16,
+    paddingBottom: 40,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: Colors.light.text,
+  },
+  settingsButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.light.card,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: Colors.light.subtext,
+    marginBottom: 16,
+  },
+  categoriesContainer: {
+    marginBottom: 24,
+  },
+  categoriesContent: {
+    paddingRight: 16,
+    gap: 8,
+  },
+  categoryChip: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: Colors.light.background,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+  },
+  activeCategory: {
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.primary,
+  },
+  categoryText: {
+    fontSize: 14,
+    color: Colors.light.text,
+  },
+  activeCategoryText: {
+    fontSize: 14,
+    color: 'white',
+    fontWeight: '600',
+  },
+  section: {
+    marginBottom: 32,
+    backgroundColor: Colors.light.background,
+    borderRadius: 16,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: Colors.light.text,
+    marginBottom: 8,
+  },
+  sectionDescription: {
+    fontSize: 14,
+    color: Colors.light.subtext,
+    marginBottom: 16,
+  },
+  widgetPreview: {
+    marginBottom: 16,
+  },
+  widgetSizes: {
+    marginBottom: 16,
+  },
+  sizesTitle: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: Colors.light.text,
+    marginBottom: 8,
+  },
+  sizeChips: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  sizeChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: Colors.light.card,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+  },
+  sizeText: {
+    fontSize: 12,
+    color: Colors.light.text,
+  },
+  addButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.light.primary,
+    paddingVertical: 12,
+    borderRadius: 12,
+    gap: 8,
+  },
+  addButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: 'white',
+  },
+  compactSection: {
+    marginBottom: 32,
+  },
+  compactSectionTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: Colors.light.text,
+    marginBottom: 16,
+  },
+  compactGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  compactItem: {
+    width: '48%',
+    marginBottom: 12,
+  },
+  footer: {
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  footerText: {
+    fontSize: 14,
+    color: Colors.light.subtext,
+    textAlign: 'center',
+  },
+});
