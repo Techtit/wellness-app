@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, Platform } from 'react-native';
 import { Calendar, Heart, Droplet, Moon, Sun, Activity } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppStore } from '@/store/appStore';
 import Colors from '@/constants/colors';
 import { router } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 
 const PeriodTrackerWidget = ({ compact = false }) => {
   const { userPreferences, periodDays, addPeriodSymptom } = useAppStore();
@@ -135,10 +136,19 @@ const PeriodTrackerWidget = ({ compact = false }) => {
   };
 
   if (compact) {
+    const handlePress = () => {
+      // Provide haptic feedback
+      if (Platform.OS !== 'web') {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      // Navigate to period tracker (placeholder for now)
+      console.log('Navigate to period tracker');
+    };
+
     return (
       <Pressable 
         style={styles.compactContainer}
-        onPress={() => router.push('/period-tracker')}
+        onPress={handlePress}
       >
         <LinearGradient
           colors={[`${getPhaseColor()}20`, `${getPhaseColor()}10`]}
@@ -171,10 +181,19 @@ const PeriodTrackerWidget = ({ compact = false }) => {
     );
   }
 
+  const handleMainPress = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    // Navigate to period tracker (placeholder for now)
+    console.log('Navigate to period tracker');
+  };
+
   return (
     <Pressable 
       style={styles.container}
-      onPress={() => router.push('/period-tracker')}
+      onPress={handleMainPress}
     >
       <LinearGradient
         colors={[`${getPhaseColor()}20`, `${getPhaseColor()}10`]}

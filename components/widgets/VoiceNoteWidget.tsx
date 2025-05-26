@@ -4,6 +4,7 @@ import { Mic, Square, Send, FileText } from 'lucide-react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withRepeat } from 'react-native-reanimated';
 import Colors from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
+import * as Haptics from 'expo-haptics';
 
 interface VoiceNoteWidgetProps {
   compact?: boolean;
@@ -45,12 +46,22 @@ export default function VoiceNoteWidget({ compact = false }: VoiceNoteWidgetProp
   });
   
   const startRecording = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    
     // In a real app, this would use the device's microphone
     setIsRecording(true);
     setTranscribedText(null);
   };
   
   const stopRecording = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
     setIsRecording(false);
     
     // Mock transcription - in a real app, this would send audio to a speech-to-text service
@@ -67,6 +78,11 @@ export default function VoiceNoteWidget({ compact = false }: VoiceNoteWidgetProp
   };
   
   const saveTranscription = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+    
     if (transcribedText) {
       // Save to journal
       addJournalEntry({

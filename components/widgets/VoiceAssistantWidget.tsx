@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Animated, Platform } from 'react-native';
 import { Mic, X, Volume2 } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
+import * as Haptics from 'expo-haptics';
 
 interface VoiceAssistantWidgetProps {
   compact?: boolean;
@@ -42,6 +43,11 @@ export default function VoiceAssistantWidget({ compact = false }: VoiceAssistant
   }, [isListening]);
   
   const startListening = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    
     setIsListening(true);
     setResponseText(null);
     

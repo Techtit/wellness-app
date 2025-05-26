@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { CheckCircle2, Circle, ListChecks } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
+import * as Haptics from 'expo-haptics';
 
 interface RoutineProgressWidgetProps {
   compact?: boolean;
@@ -24,6 +25,17 @@ export default function RoutineProgressWidget({ compact = false }: RoutineProgre
   };
   
   const toggleItem = (itemId: string, completed: boolean) => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      if (!completed) {
+        // Item being completed
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      } else {
+        // Item being unchecked
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+    }
+    
     updateRoutineItem(itemId, !completed);
   };
   

@@ -5,6 +5,7 @@ import Colors from '@/constants/colors';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { useAnimatedStyle, withTiming, withSequence, withDelay } from 'react-native-reanimated';
 import { Platform } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 // Mock reminders data - in a real app, this would come from the app store
 const REMINDERS = [
@@ -53,6 +54,19 @@ export default function ReminderWidget({ compact = false }: ReminderWidgetProps)
     .slice(0, compact ? 2 : 3);
   
   const toggleReminderCompletion = (id: string) => {
+    const reminder = reminders.find(r => r.id === id);
+    
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      if (reminder && !reminder.completed) {
+        // Reminder being completed
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } else {
+        // Reminder being unchecked
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+    }
+    
     setReminders(prev => 
       prev.map(reminder => 
         reminder.id === id 

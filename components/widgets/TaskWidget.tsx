@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { CheckCircle2, Circle, Clock, CheckSquare } from 'lucide-react-native';
 import { useAppStore } from '@/store/appStore';
 import Colors from '@/constants/colors';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as Haptics from 'expo-haptics';
 
 interface TaskWidgetProps {
   compact?: boolean;
@@ -15,10 +16,25 @@ export default function TaskWidget({ compact = false }: TaskWidgetProps) {
   // Get the most recent incomplete tasks
   const incompleteTasks = workTasks
     .filter(task => !task.completed)
-    .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
+    .sort((a, b) => {
+      const dateA = a.dueDate ? new Date(a.dueDate).getTime() : Date.now();
+      const dateB = b.dueDate ? new Date(b.dueDate).getTime() : Date.now();
+      return dateA - dateB;
+    })
     .slice(0, compact ? 2 : 3);
   
   const toggleTaskCompletion = (id: string, completed: boolean) => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      if (!completed) {
+        // Task being completed
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } else {
+        // Task being unchecked
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+    }
+    
     updateWorkTask(id, { completed: !completed });
   };
   
@@ -109,7 +125,7 @@ export default function TaskWidget({ compact = false }: TaskWidgetProps) {
                 <View style={styles.taskMeta}>
                   <Clock size={12} color={Colors.light.subtext} />
                   <Text style={styles.dueDate}>
-                    {new Date(task.dueDate).toLocaleDateString()}
+                    {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'No due date'}
                   </Text>
                   
                   <View 

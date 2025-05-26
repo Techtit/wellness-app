@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { Heart, PenSquare } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
+import * as Haptics from 'expo-haptics';
 
 interface MoodGratitudeWidgetProps {
   compact?: boolean;
@@ -33,6 +34,11 @@ export default function MoodGratitudeWidget({ compact = false }: MoodGratitudeWi
   };
   
   const addGratitude = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
     // In a real app, this would navigate to the gratitude entry screen
     console.log('Add gratitude entry');
   };

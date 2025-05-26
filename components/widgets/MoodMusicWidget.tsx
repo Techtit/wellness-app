@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Image, Platform } from 'react-native';
 import { Music, Play, ExternalLink } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
+import * as Haptics from 'expo-haptics';
 
 interface MoodMusicWidgetProps {
   compact?: boolean;
@@ -62,11 +63,21 @@ export default function MoodMusicWidget({ compact = false }: MoodMusicWidgetProp
   };
   
   const togglePlay = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    
     setIsPlaying(!isPlaying);
     // In a real app, this would connect to Spotify API
   };
   
   const openSpotify = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
     // In a real app, this would open Spotify with the specific playlist
     console.log('Opening Spotify with playlist:', getCurrentPlaylist().name);
   };

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, Pressable } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Pressable, Platform } from 'react-native';
 import { Check } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { getTodayISODate } from '@/utils/dateUtils';
+import * as Haptics from 'expo-haptics';
 
 interface MorningJournalProps {
   compact?: boolean;
@@ -28,7 +29,7 @@ export default function MorningJournal({
   // Initialize with today's entry if it exists
   React.useEffect(() => {
     if (todayEntry) {
-      setText(todayEntry.response);
+      setText(todayEntry.content);
       setSaved(true);
     }
   }, [todayEntry]);
@@ -36,11 +37,16 @@ export default function MorningJournal({
   const handleSave = () => {
     if (!text.trim()) return;
     
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+    
     addJournalEntry({
       id: todayEntry?.id || Date.now().toString(),
       date: getTodayISODate(),
       promptId: prompt,
-      response: text
+      content: text
     });
     
     setSaved(true);

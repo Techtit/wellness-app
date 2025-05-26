@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { AIInsight } from '@/types';
 import Colors from '@/constants/colors';
 import { Lightbulb, Quote, Cloud, Focus, Zap, BookOpen } from 'lucide-react-native';
 import { useAppStore } from '@/store/appStore';
+import * as Haptics from 'expo-haptics';
 
 interface InsightCardProps {
   insight: AIInsight;
@@ -12,7 +13,7 @@ interface InsightCardProps {
 }
 
 export default function InsightCard({ insight, compact = false, onPress }: InsightCardProps) {
-  const { text, type } = insight;
+  const { content, type } = insight;
   const { currentPhase } = useAppStore();
 
   // Get phase-specific color
@@ -36,17 +37,17 @@ export default function InsightCard({ insight, compact = false, onPress }: Insig
     const size = compact ? 16 : 24;
     
     switch (type) {
-      case 'affirmation':
+      case 'health':
         return <Lightbulb size={size} color={color} />;
       case 'quote':
         return <Quote size={size} color={color} />;
       case 'weather':
         return <Cloud size={size} color={color} />;
-      case 'focus':
+      case 'productivity':
         return <Focus size={size} color={color} />;
       case 'tip':
         return <BookOpen size={size} color={color} />;
-      case 'leisure':
+      case 'science':
         return <Zap size={size} color={color} />;
       default:
         return <Lightbulb size={size} color={color} />;
@@ -55,35 +56,43 @@ export default function InsightCard({ insight, compact = false, onPress }: Insig
 
   const getTypeLabel = () => {
     switch (type) {
-      case 'affirmation':
-        return 'Affirmation';
+      case 'health':
+        return 'Health Tip';
       case 'quote':
         return 'Quote';
       case 'weather':
         return 'Weather';
-      case 'focus':
-        return 'Focus Tip';
-      case 'tip':
+      case 'productivity':
         return 'Productivity Tip';
-      case 'leisure':
-        return 'Leisure Idea';
+      case 'tip':
+        return 'Tip';
+      case 'science':
+        return 'Science Insight';
       default:
         return 'Insight';
     }
+  };
+
+  const handlePress = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    if (onPress) onPress();
   };
 
   if (compact) {
     return (
       <TouchableOpacity 
         style={styles.compactContainer}
-        onPress={onPress}
+        onPress={handlePress}
         disabled={!onPress}
       >
         <View style={styles.iconContainer}>
           {renderIcon()}
         </View>
         <Text style={styles.compactText} numberOfLines={2}>
-          {text}
+          {content}
         </Text>
       </TouchableOpacity>
     );
@@ -92,7 +101,7 @@ export default function InsightCard({ insight, compact = false, onPress }: Insig
   return (
     <TouchableOpacity 
       style={styles.container}
-      onPress={onPress}
+      onPress={handlePress}
       disabled={!onPress}
     >
       <View style={styles.header}>
@@ -101,7 +110,7 @@ export default function InsightCard({ insight, compact = false, onPress }: Insig
           {getTypeLabel()}
         </Text>
       </View>
-      <Text style={styles.text}>{text}</Text>
+      <Text style={styles.text}>{content}</Text>
     </TouchableOpacity>
   );
 }

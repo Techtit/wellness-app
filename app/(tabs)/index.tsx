@@ -8,7 +8,7 @@ import { useAppStore } from '@/store/appStore';
 import { fetchWeatherData } from '@/utils/weatherUtils';
 import { generateRoutine } from '@/utils/routineUtils';
 import { generateDailyInsights } from '@/utils/aiUtils';
-import { getTimeOfDay, getTimeUntil, getTodayISODate, isWorkDay } from '@/utils/dateUtils';
+import { getTimeOfDay, getTimeUntil, getTodayISODate, isWorkDay, getCurrentDayPhase } from '@/utils/dateUtils';
 import { getQuoteOfTheDay, getPhaseAppropriateQuote } from '@/utils/quoteUtils';
 import { DayPhase } from '@/types';
 
@@ -131,8 +131,38 @@ export default function HomeScreen() {
     }
   }, [newBadgeUnlocked, badgeUnlocks]);
   
+  // Automatic phase transition effect
   useEffect(() => {
-    // If automatic phase transition is enabled, check if we should be in noon mode
+    if (!userPreferences.enableAutomaticPhaseTransition) {
+      return;
+    }
+
+    // Function to check and update the current phase
+    const checkAndUpdatePhase = () => {
+      const correctPhase = getCurrentDayPhase(userPreferences);
+      
+      if (correctPhase !== currentPhase) {
+        console.log(`Auto-transitioning from ${currentPhase} to ${correctPhase} phase`);
+        setCurrentPhase(correctPhase);
+        
+        // Provide haptic feedback for phase transition
+        if (Platform.OS !== 'web') {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        }
+      }
+    };
+
+    // Check immediately
+    checkAndUpdatePhase();
+
+    // Set up interval to check every minute
+    const phaseCheckInterval = setInterval(checkAndUpdatePhase, 60000); // Check every minute
+
+    return () => clearInterval(phaseCheckInterval);
+  }, [userPreferences.enableAutomaticPhaseTransition, userPreferences, currentPhase]);
+
+  useEffect(() => {
+    // Fallback: If automatic phase transition is enabled, check if we should be in noon mode
     if (userPreferences.enableAutomaticPhaseTransition && 
         userPreferences.enableNoonMode && 
         !todayIsWorkDay && 

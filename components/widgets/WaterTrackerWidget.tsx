@@ -7,6 +7,7 @@ import { getTodayISODate } from '@/utils/dateUtils';
 import { updateWidgetData } from '@/utils/widgetUtils';
 import { Platform } from 'react-native';
 import HapticButton from '../HapticButton';
+import * as Haptics from 'expo-haptics';
 
 interface WaterTrackerWidgetProps {
   compact?: boolean;
@@ -43,12 +44,30 @@ export default function WaterTrackerWidget({
   
   const handleIncrement = () => {
     const newCount = Math.min(waterCount + 1, userPreferences.dailyWaterGoal);
+    
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      if (newCount === userPreferences.dailyWaterGoal) {
+        // Goal reached
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } else {
+        // Regular increment
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+    }
+    
     setWaterCount(newCount);
     updateWaterCount(getTodayISODate(), newCount);
   };
   
   const handleDecrement = () => {
     const newCount = Math.max(waterCount - 1, 0);
+    
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
     setWaterCount(newCount);
     updateWaterCount(getTodayISODate(), newCount);
   };

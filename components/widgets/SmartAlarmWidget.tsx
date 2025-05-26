@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Animated, Platform } from 'react-native';
 import { Bell, BellOff, Clock } from 'lucide-react-native';
 import Colors from '@/constants/colors';
+import * as Haptics from 'expo-haptics';
 
 interface SmartAlarmWidgetProps {
   compact?: boolean;
@@ -70,6 +71,17 @@ export default function SmartAlarmWidget({ compact = false }: SmartAlarmWidgetPr
   });
   
   const toggleAlarm = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      if (!alarmEnabled) {
+        // Enabling alarm
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      } else {
+        // Disabling alarm
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+    }
+    
     setAlarmEnabled(!alarmEnabled);
   };
   

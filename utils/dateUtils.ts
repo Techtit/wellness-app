@@ -91,37 +91,51 @@ export function getCurrentDayPhase(userPreferences: UserPreferences): DayPhase {
   // Check if today is a work day
   const isWorkDay = userPreferences.workDays.includes(currentDayOfWeek);
   
+  // Debug logging
+  console.log(`Phase Detection: Current time: ${currentHour}:${currentMinutes.toString().padStart(2, '0')}, Work day: ${isWorkDay}`);
+  
   // If it's a work day, use the normal phases
   if (isWorkDay) {
     if (currentTimeInMinutes >= morningStartMinutes && currentTimeInMinutes < workStartMinutes) {
+      console.log(`Phase Detection: Morning phase (${morningStartMinutes/60}:${(morningStartMinutes%60).toString().padStart(2, '0')} - ${workStartMinutes/60}:${(workStartMinutes%60).toString().padStart(2, '0')})`);
       return 'morning';
     } else if (currentTimeInMinutes >= workStartMinutes && currentTimeInMinutes < eveningStartMinutes) {
+      console.log(`Phase Detection: Work phase (${workStartMinutes/60}:${(workStartMinutes%60).toString().padStart(2, '0')} - ${eveningStartMinutes/60}:${(eveningStartMinutes%60).toString().padStart(2, '0')})`);
       return 'work';
     } else if (currentTimeInMinutes >= eveningStartMinutes && currentTimeInMinutes < nightStartMinutes) {
+      console.log(`Phase Detection: Evening phase (${eveningStartMinutes/60}:${(eveningStartMinutes%60).toString().padStart(2, '0')} - ${nightStartMinutes/60}:${(nightStartMinutes%60).toString().padStart(2, '0')})`);
       return 'evening';
     } else {
+      console.log(`Phase Detection: Night phase (outside other times)`);
       return 'night';
     }
   } 
   // If it's not a work day and noon mode is enabled, use noon phase during the day
   else if (userPreferences.enableNoonMode) {
     if (currentTimeInMinutes >= morningStartMinutes && currentTimeInMinutes < noonStartMinutes) {
+      console.log(`Phase Detection: Morning phase (non-work day) (${morningStartMinutes/60}:${(morningStartMinutes%60).toString().padStart(2, '0')} - ${noonStartMinutes/60}:${(noonStartMinutes%60).toString().padStart(2, '0')})`);
       return 'morning';
     } else if (currentTimeInMinutes >= noonStartMinutes && currentTimeInMinutes < noonEndMinutes) {
+      console.log(`Phase Detection: Noon phase (${noonStartMinutes/60}:${(noonStartMinutes%60).toString().padStart(2, '0')} - ${noonEndMinutes/60}:${(noonEndMinutes%60).toString().padStart(2, '0')})`);
       return 'noon';
     } else if (currentTimeInMinutes >= noonEndMinutes && currentTimeInMinutes < nightStartMinutes) {
+      console.log(`Phase Detection: Evening phase (non-work day) (${noonEndMinutes/60}:${(noonEndMinutes%60).toString().padStart(2, '0')} - ${nightStartMinutes/60}:${(nightStartMinutes%60).toString().padStart(2, '0')})`);
       return 'evening';
     } else {
+      console.log(`Phase Detection: Night phase (non-work day, outside other times)`);
       return 'night';
     }
   }
   // If noon mode is disabled, just use morning and evening on non-work days
   else {
     if (currentTimeInMinutes >= morningStartMinutes && currentTimeInMinutes < eveningStartMinutes) {
+      console.log(`Phase Detection: Morning phase (non-work day, no noon) (${morningStartMinutes/60}:${(morningStartMinutes%60).toString().padStart(2, '0')} - ${eveningStartMinutes/60}:${(eveningStartMinutes%60).toString().padStart(2, '0')})`);
       return 'morning';
     } else if (currentTimeInMinutes >= eveningStartMinutes && currentTimeInMinutes < nightStartMinutes) {
+      console.log(`Phase Detection: Evening phase (non-work day, no noon) (${eveningStartMinutes/60}:${(eveningStartMinutes%60).toString().padStart(2, '0')} - ${nightStartMinutes/60}:${(nightStartMinutes%60).toString().padStart(2, '0')})`);
       return 'evening';
     } else {
+      console.log(`Phase Detection: Night phase (non-work day, no noon, outside other times)`);
       return 'night';
     }
   }

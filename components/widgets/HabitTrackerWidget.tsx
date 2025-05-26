@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { CheckCircle2, Circle, TrendingUp } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as Haptics from 'expo-haptics';
 
 // Mock habits data - in a real app, this would come from the app store
 const HABITS = [
@@ -49,6 +50,19 @@ export default function HabitTrackerWidget({ compact = false }: HabitTrackerWidg
     .slice(0, compact ? 2 : 4);
   
   const toggleHabitCompletion = (id: string) => {
+    const habit = habits.find(h => h.id === id);
+    
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      if (habit && !habit.completed) {
+        // Habit being completed
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      } else {
+        // Habit being unchecked
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+    }
+    
     setHabits(prev => 
       prev.map(habit => 
         habit.id === id 

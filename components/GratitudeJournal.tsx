@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, Pressable, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Pressable, ScrollView, Platform } from 'react-native';
 import { Heart, Plus, Check } from 'lucide-react-native';
+import * as Haptics from 'expo-haptics';
 import Colors from '@/constants/colors';
 import { GratitudeEntry } from '@/types';
 
@@ -14,8 +15,26 @@ export default function GratitudeJournal({ entries = [], onSave, compact = false
   const [newEntry, setNewEntry] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   
+  const handleAddEntry = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    setIsAdding(true);
+  };
+
+  const handleCancel = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    setIsAdding(false);
+    setNewEntry('');
+  };
+  
   const handleSave = () => {
     if (newEntry.trim() && onSave) {
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
       onSave({
         id: Date.now().toString(),
         date: new Date().toISOString(),
@@ -82,7 +101,7 @@ export default function GratitudeJournal({ entries = [], onSave, compact = false
             </Text>
             <Pressable 
               style={styles.compactAddButton}
-              onPress={() => setIsAdding(true)}
+              onPress={handleAddEntry}
             >
               <Plus size={12} color={Colors.light.primary} />
             </Pressable>
@@ -103,7 +122,7 @@ export default function GratitudeJournal({ entries = [], onSave, compact = false
         {!isAdding && (
           <Pressable 
             style={styles.addButton}
-            onPress={() => setIsAdding(true)}
+            onPress={handleAddEntry}
           >
             <Plus size={16} color={Colors.light.primary} />
           </Pressable>
@@ -126,10 +145,7 @@ export default function GratitudeJournal({ entries = [], onSave, compact = false
           <View style={styles.buttonRow}>
             <Pressable 
               style={styles.cancelButton}
-              onPress={() => {
-                setIsAdding(false);
-                setNewEntry('');
-              }}
+              onPress={handleCancel}
             >
               <Text style={styles.cancelButtonText}>Cancel</Text>
             </Pressable>

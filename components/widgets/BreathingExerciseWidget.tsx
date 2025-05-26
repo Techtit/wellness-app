@@ -5,6 +5,7 @@ import Colors from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { updateWidgetData } from '@/utils/widgetUtils';
 import { Platform } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 interface BreathingExerciseWidgetProps {
   compact?: boolean;
@@ -39,6 +40,11 @@ export default function BreathingExerciseWidget({
   
   // Start breathing exercise
   const startExercise = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    
     setActive(true);
     setStep('inhale');
     setCount(0);
@@ -53,6 +59,11 @@ export default function BreathingExerciseWidget({
   
   // Stop breathing exercise
   const stopExercise = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
     setActive(false);
     Animated.timing(breathAnimation, { 
       toValue: 1, 

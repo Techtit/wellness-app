@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { Play, Pause } from 'lucide-react-native';
+import * as Haptics from 'expo-haptics';
 import Colors from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 
@@ -49,6 +50,9 @@ export default function GuidedMorningMeditation({
   }, [isPlaying, duration, onComplete]);
 
   const togglePlay = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
     setIsPlaying(!isPlaying);
   };
   

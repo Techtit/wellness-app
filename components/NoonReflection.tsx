@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, Pressable, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Pressable, ScrollView, Platform } from 'react-native';
 import { Star, Camera, Send, Plus, Smile, Frown } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { NoonReflection as NoonReflectionType } from '@/types';
 import { getTodayISODate } from '@/utils/dateUtils';
+import * as Haptics from 'expo-haptics';
 
 interface NoonReflectionProps {
   onSave?: (reflection: NoonReflectionType) => void;
@@ -11,112 +12,123 @@ interface NoonReflectionProps {
 }
 
 export default function NoonReflection({ onSave, compact = false }: NoonReflectionProps) {
-  const [enjoymentRating, setEnjoymentRating] = useState(0);
-  const [relaxationRating, setRelaxationRating] = useState(0);
+  const [mood, setMood] = useState<'terrible' | 'bad' | 'neutral' | 'good' | 'great' | ''>('');
   const [activities, setActivities] = useState<string[]>([]);
-  const [highlights, setHighlights] = useState<string[]>([]);
+  const [insights, setInsights] = useState('');
   const [currentActivity, setCurrentActivity] = useState('');
-  const [currentHighlight, setCurrentHighlight] = useState('');
-  
+
   const handleAddActivity = () => {
     if (currentActivity.trim()) {
+      // Provide haptic feedback
+      if (Platform.OS !== 'web') {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      
       setActivities([...activities, currentActivity.trim()]);
       setCurrentActivity('');
     }
   };
-  
-  const handleAddHighlight = () => {
-    if (currentHighlight.trim()) {
-      setHighlights([...highlights, currentHighlight.trim()]);
-      setCurrentHighlight('');
-    }
-  };
-  
+
   const handleSave = () => {
-    if (onSave) {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+    
+    if (onSave && mood) {
       onSave({
         id: Date.now().toString(),
         date: getTodayISODate(),
-        enjoymentRating,
-        relaxationRating,
+        mood: mood as 'terrible' | 'bad' | 'neutral' | 'good' | 'great',
         activities,
-        highlights
+        insights
       });
     }
   };
-  
-  const renderRatingStars = (rating: number, setRating: (rating: number) => void) => {
+
+  const renderMoodButtons = () => {
+    const moods: Array<{value: 'terrible' | 'bad' | 'neutral' | 'good' | 'great', emoji: string, label: string}> = [
+      { value: 'terrible', emoji: '😢', label: 'Terrible' },
+      { value: 'bad', emoji: '😞', label: 'Bad' },
+      { value: 'neutral', emoji: '😐', label: 'Neutral' },
+      { value: 'good', emoji: '😊', label: 'Good' },
+      { value: 'great', emoji: '😍', label: 'Great' }
+    ];
+
     return (
-      <View style={styles.starsContainer}>
-        {[1, 2, 3, 4, 5].map((star) => (
+      <View style={styles.moodContainer}>
+        {moods.map((moodOption) => (
           <Pressable
-            key={star}
-            onPress={() => setRating(star)}
+            key={moodOption.value}
+            style={[
+              styles.moodButton,
+              mood === moodOption.value && styles.selectedMoodButton
+            ]}
+            onPress={() => {
+              // Provide haptic feedback
+              if (Platform.OS !== 'web') {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
+              setMood(moodOption.value);
+            }}
           >
-            <Star
-              size={24}
-              color={star <= rating ? Colors.light.noon.primary : Colors.light.border}
-              fill={star <= rating ? Colors.light.noon.primary : 'none'}
-            />
+            <Text style={styles.moodEmoji}>{moodOption.emoji}</Text>
+            <Text style={[
+              styles.moodLabel,
+              mood === moodOption.value && styles.selectedMoodLabel
+            ]}>
+              {moodOption.label}
+            </Text>
           </Pressable>
         ))}
       </View>
     );
   };
-  
+
   if (compact) {
     return (
       <View style={styles.compactContainer}>
         <View style={styles.compactHeader}>
-          <Text style={styles.compactTitle}>Weekend Reflection</Text>
+          <Text style={styles.compactTitle}>Noon Reflection</Text>
         </View>
         
-        <View style={styles.compactRatingRow}>
-          <Smile size={18} color={Colors.light.noon.primary} />
-          {renderRatingStars(enjoymentRating, setEnjoymentRating)}
+        <View style={styles.compactMoodRow}>
+          <Text style={styles.compactLabel}>How's your day?</Text>
+          {renderMoodButtons()}
         </View>
         
         <View style={styles.compactInputContainer}>
           <TextInput
             style={styles.compactInput}
-            placeholder="Add a highlight from today..."
-            value={currentHighlight}
-            onChangeText={setCurrentHighlight}
-            onSubmitEditing={handleAddHighlight}
+            placeholder="What insights do you have..."
+            value={insights}
+            onChangeText={setInsights}
+            multiline
+            numberOfLines={2}
           />
-          <Pressable 
-            style={styles.compactAddButton}
-            onPress={handleAddHighlight}
-          >
-            <Plus size={18} color="white" />
-          </Pressable>
         </View>
         
         <Pressable 
-          style={styles.compactSaveButton}
+          style={[
+            styles.compactSaveButton,
+            (!mood || !insights.trim()) && styles.disabledButton
+          ]}
           onPress={handleSave}
-          disabled={enjoymentRating === 0 && highlights.length === 0}
+          disabled={!mood || !insights.trim()}
         >
           <Text style={styles.compactSaveButtonText}>Save Reflection</Text>
         </Pressable>
       </View>
     );
   }
-  
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Weekend Reflection</Text>
+      <Text style={styles.title}>Noon Reflection</Text>
       
-      <View style={styles.ratingContainer}>
-        <View style={styles.ratingRow}>
-          <Text style={styles.ratingLabel}>How enjoyable was your day?</Text>
-          {renderRatingStars(enjoymentRating, setEnjoymentRating)}
-        </View>
-        
-        <View style={styles.ratingRow}>
-          <Text style={styles.ratingLabel}>How relaxing was your day?</Text>
-          {renderRatingStars(relaxationRating, setRelaxationRating)}
-        </View>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>How's your day going?</Text>
+        {renderMoodButtons()}
       </View>
       
       <View style={styles.section}>
@@ -148,37 +160,26 @@ export default function NoonReflection({ onSave, compact = false }: NoonReflecti
       </View>
       
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Highlights of the day:</Text>
+        <Text style={styles.sectionTitle}>Insights and reflections:</Text>
         
-        <View style={styles.inputContainer}>
-          <TextInput
-            style={styles.input}
-            placeholder="Add a highlight..."
-            value={currentHighlight}
-            onChangeText={setCurrentHighlight}
-            onSubmitEditing={handleAddHighlight}
-          />
-          <Pressable 
-            style={styles.addButton}
-            onPress={handleAddHighlight}
-          >
-            <Plus size={20} color="white" />
-          </Pressable>
-        </View>
-        
-        <ScrollView style={styles.listContainer}>
-          {highlights.map((highlight, index) => (
-            <View key={index} style={styles.listItem}>
-              <Text style={styles.listItemText}>{highlight}</Text>
-            </View>
-          ))}
-        </ScrollView>
+        <TextInput
+          style={styles.insightsInput}
+          placeholder="Share your thoughts and insights from today..."
+          value={insights}
+          onChangeText={setInsights}
+          multiline
+          numberOfLines={4}
+          textAlignVertical="top"
+        />
       </View>
       
       <Pressable 
-        style={styles.saveButton}
+        style={[
+          styles.saveButton,
+          (!mood || !insights.trim()) && styles.disabledButton
+        ]}
         onPress={handleSave}
-        disabled={enjoymentRating === 0 && relaxationRating === 0 && activities.length === 0 && highlights.length === 0}
+        disabled={!mood || !insights.trim()}
       >
         <Text style={styles.saveButtonText}>Save Reflection</Text>
       </Pressable>
@@ -203,21 +204,6 @@ const styles = StyleSheet.create({
     color: Colors.light.text,
     marginBottom: 16,
   },
-  ratingContainer: {
-    marginBottom: 16,
-  },
-  ratingRow: {
-    marginBottom: 12,
-  },
-  ratingLabel: {
-    fontSize: 15,
-    color: Colors.light.text,
-    marginBottom: 8,
-  },
-  starsContainer: {
-    flexDirection: 'row',
-    gap: 8,
-  },
   section: {
     marginBottom: 16,
   },
@@ -226,6 +212,36 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: Colors.light.text,
     marginBottom: 8,
+  },
+  moodContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  moodButton: {
+    alignItems: 'center',
+    padding: 8,
+    borderRadius: 12,
+    backgroundColor: Colors.light.background,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    minWidth: 60,
+  },
+  selectedMoodButton: {
+    backgroundColor: Colors.light.noon.primary,
+    borderColor: Colors.light.noon.primary,
+  },
+  moodEmoji: {
+    fontSize: 20,
+    marginBottom: 4,
+  },
+  moodLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: Colors.light.text,
+  },
+  selectedMoodLabel: {
+    color: 'white',
   },
   inputContainer: {
     flexDirection: 'row',
@@ -241,6 +257,17 @@ const styles = StyleSheet.create({
     color: Colors.light.text,
     borderWidth: 1,
     borderColor: Colors.light.border,
+  },
+  insightsInput: {
+    backgroundColor: Colors.light.background,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: Colors.light.text,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    minHeight: 80,
   },
   addButton: {
     backgroundColor: Colors.light.noon.primary,
@@ -278,6 +305,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: 'white',
   },
+  disabledButton: {
+    backgroundColor: Colors.light.inactive,
+  },
   
   // Compact styles
   compactContainer: {
@@ -298,18 +328,19 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.light.text,
   },
-  compactRatingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  compactMoodRow: {
     marginBottom: 12,
-    gap: 8,
+  },
+  compactLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: Colors.light.text,
+    marginBottom: 8,
   },
   compactInputContainer: {
-    flexDirection: 'row',
     marginBottom: 12,
   },
   compactInput: {
-    flex: 1,
     backgroundColor: Colors.light.background,
     borderRadius: 8,
     paddingHorizontal: 12,
@@ -318,14 +349,7 @@ const styles = StyleSheet.create({
     color: Colors.light.text,
     borderWidth: 1,
     borderColor: Colors.light.border,
-  },
-  compactAddButton: {
-    backgroundColor: Colors.light.noon.primary,
-    width: 36,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
-    marginLeft: 8,
+    minHeight: 60,
   },
   compactSaveButton: {
     backgroundColor: Colors.light.noon.primary,

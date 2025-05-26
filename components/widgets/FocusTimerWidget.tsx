@@ -6,6 +6,7 @@ import { useAppStore } from '@/store/appStore';
 import { updateWidgetData } from '@/utils/widgetUtils';
 import { Platform } from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
+import * as Haptics from 'expo-haptics';
 
 interface FocusTimerWidgetProps {
   compact?: boolean;
@@ -23,7 +24,7 @@ export default function FocusTimerWidget({ compact = false, onPress }: FocusTime
   
   // Timer logic
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
+    let interval: number | null = null;
     
     if (isActive && timeLeft > 0) {
       interval = setInterval(() => {
@@ -73,11 +74,27 @@ export default function FocusTimerWidget({ compact = false, onPress }: FocusTime
   
   // Toggle timer
   const toggleTimer = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      if (!isActive) {
+        // Starting timer
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      } else {
+        // Pausing timer
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+    }
+    
     setIsActive(!isActive);
   };
   
   // Reset timer
   const resetTimer = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
     setIsActive(false);
     setTimeLeft(duration);
     setIsCompleted(false);

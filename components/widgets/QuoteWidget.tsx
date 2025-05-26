@@ -6,6 +6,7 @@ import Colors from '@/constants/colors';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { useAnimatedStyle, withTiming, withSequence } from 'react-native-reanimated';
 import { Platform } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 interface QuoteWidgetProps {
   compact?: boolean;
@@ -43,6 +44,11 @@ export default function QuoteWidget({ compact = false }: QuoteWidgetProps) {
   const quote = dailyQuote || sampleQuotes[Math.floor(Math.random() * sampleQuotes.length)];
   
   const handleRefresh = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
     setRefreshing(true);
     setTimeout(() => {
       setRefreshing(false);
@@ -120,7 +126,19 @@ export default function QuoteWidget({ compact = false }: QuoteWidgetProps) {
         </View>
         <View style={styles.actions}>
           <Pressable 
-            onPress={() => setLiked(!liked)}
+            onPress={() => {
+              // Provide haptic feedback
+              if (Platform.OS !== 'web') {
+                if (!liked) {
+                  // Liking the quote
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                } else {
+                  // Unliking the quote
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                }
+              }
+              setLiked(!liked);
+            }}
             style={styles.actionButton}
             hitSlop={8}
           >

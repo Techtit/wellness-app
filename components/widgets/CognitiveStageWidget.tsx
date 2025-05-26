@@ -6,6 +6,7 @@ import { useAppStore } from '@/store/appStore';
 import { CognitiveStage, DayPhase } from '@/types';
 import { updateWidgetData } from '@/utils/widgetUtils';
 import { Platform } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 interface CognitiveStageWidgetProps {
   compact?: boolean;
@@ -33,6 +34,11 @@ export default function CognitiveStageWidget({
   
   // Handle stage change
   const handleStageChange = (direction: 'prev' | 'next') => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
     let newStage: CognitiveStage;
     
     if (direction === 'next') {

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Image, Platform } from 'react-native';
 import { MapPin, Clock, Check, X, Camera, Heart } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { LeisureActivity } from '@/types';
+import * as Haptics from 'expo-haptics';
 
 interface LeisureActivityCardProps {
   activity?: LeisureActivity;
@@ -84,16 +85,32 @@ export default function LeisureActivityCard({
   };
   
   const handleComplete = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
     if (onComplete && currentActivity) {
       onComplete(currentActivity.id);
     }
   };
   
   const handleSave = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
     if (onSave && currentActivity) {
       onSave(currentActivity);
       setSaved(true);
     }
+  };
+
+  const handleSkip = () => {
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    // Skip functionality can be added here
   };
   
   if (compact) {
@@ -154,7 +171,7 @@ export default function LeisureActivityCard({
         <View style={styles.actions}>
           <Pressable 
             style={[styles.button, styles.dismissButton]}
-            onPress={() => {}}
+            onPress={handleSkip}
           >
             <X size={20} color={Colors.light.subtext} />
             <Text style={styles.dismissButtonText}>Skip</Text>

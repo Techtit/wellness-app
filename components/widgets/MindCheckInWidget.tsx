@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { Brain, ArrowRight } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppStore } from '@/store/appStore';
 import Colors from '@/constants/colors';
 import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 
 interface MindCheckInWidgetProps {
   compact?: boolean;
@@ -41,7 +42,12 @@ export default function MindCheckInWidget({ compact = false }: MindCheckInWidget
   
   // Navigate to check-in screen
   const navigateToCheckIn = () => {
-    router.push('/mind-check-in');
+    // Provide haptic feedback
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
+    router.push('/(tabs)/wellness');
   };
   
   if (compact) {
