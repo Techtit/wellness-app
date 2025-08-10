@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { AIInsight } from '@/types';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { Lightbulb, Quote, Cloud, Focus, Zap, BookOpen } from 'lucide-react-native';
 import { useAppStore } from '@/store/appStore';
 import * as Haptics from 'expo-haptics';
@@ -31,6 +31,10 @@ export default function InsightCard({ insight, compact = false, onPress }: Insig
         return Colors.light.primary;
     }
   };
+  
+  // Get the appropriate card background color and text color based on current phase
+  const cardBackgroundColor = getPhaseCardColor(currentPhase);
+  const cardTextColor = getPhaseCardTextColor(currentPhase);
 
   const renderIcon = () => {
     const color = getPhaseColor();

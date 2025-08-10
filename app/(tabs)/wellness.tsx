@@ -1,53 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import Colors from '@/constants/colors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Colors, { getPhaseCardTextColor } from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { getTodayISODate } from '@/utils/dateUtils';
 
 // Components
 import FocusTimer from '@/components/FocusTimer';
 import WaterTracker from '@/components/WaterTracker';
-import GratitudeJournal from '@/components/GratitudeJournal';
 import BreathingExercise from '@/components/BreathingExercise';
-import SleepQualityTracker from '@/components/SleepQualityTracker';
-import DailyQuote from '@/components/DailyQuote';
-import PersonalizedAffirmation from '@/components/PersonalizedAffirmation';
+import SleepAnalysisCard from '@/components/SleepAnalysisCard';
 import GuidedMorningMeditation from '@/components/GuidedMorningMeditation';
-import MorningJournal from '@/components/MorningJournal';
 import PeriodTrackerWidget from '@/components/widgets/PeriodTrackerWidget';
-import { getQuoteOfTheDay } from '@/utils/quoteUtils';
+import PhaseBackgroundImage from '@/components/PhaseBackgroundImage';
 
 export default function WellnessScreen() {
+  const insets = useSafeAreaInsets();
   const { 
     userPreferences,
-    gratitudeEntries,
-    addGratitudeEntry,
+    currentPhase,
     updateWaterCount,
-    sleepQualities,
-    addSleepQuality,
-    dailyQuote,
-    setDailyQuote,
     addFocusSession,
     addMeditationSession
   } = useAppStore();
   
+  // White font everywhere - consistent across all phases
+  const titleColor = '#FFFFFF'; // White title for all phases
+  
   // Handle water tracking
   const handleWaterUpdate = (count: number) => {
     updateWaterCount(getTodayISODate(), count);
-  };
-  
-  // Handle gratitude entry
-  const handleGratitudeEntry = (entry: any) => {
-    addGratitudeEntry(entry);
-  };
-  
-  // Handle sleep quality rating
-  const handleSleepRating = (rating: number) => {
-    addSleepQuality({
-      date: getTodayISODate(),
-      rating
-    });
   };
   
   // Handle focus session completion
@@ -69,9 +52,6 @@ export default function WellnessScreen() {
       completed: true
     });
   };
-  
-  // Get today's sleep quality if available
-  const todaySleepQuality = sleepQualities.find(q => q.date === getTodayISODate());
   
   // Determine if we should show period tracking
   const showPeriodTracking = userPreferences.enablePeriodTracking && 
@@ -163,20 +143,22 @@ export default function WellnessScreen() {
   const personalizedRecommendations = getPersonalizedRecommendations();
   
   return (
-    <View style={styles.container}>
+    <PhaseBackgroundImage>
       <StatusBar style="auto" />
       
-      <View style={styles.header}>
-        <Text style={styles.title}>Wellness</Text>
+      <View style={[styles.header, { paddingTop: insets.top + 20 }]}>
+        <Text style={[styles.title, { color: titleColor }]}>Wellness</Text>
         <Text style={styles.subtitle}>Tools for your mental and physical wellbeing</Text>
       </View>
       
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: 80 + insets.bottom }
+        ]}
         showsVerticalScrollIndicator={false}
       >
-        <PersonalizedAffirmation />
-        
+
         {showPeriodTracking && (
           <PeriodTrackerWidget />
         )}
@@ -193,90 +175,114 @@ export default function WellnessScreen() {
           </View>
         )}
         
-        <GuidedMorningMeditation onComplete={handleMeditationComplete} />
+        <SleepAnalysisCard />
         
-        <BreathingExercise />
+        {/* 2x2 Wellness Grid */}
+        <View style={styles.wellnessGrid}>
+          <View style={styles.cardRow}>
+            <View style={[styles.cardContainer, styles.halfWidth]}>
+              <GuidedMorningMeditation 
+                onComplete={handleMeditationComplete} 
+                compact={true}
+              />
+            </View>
+            <View style={[styles.cardContainer, styles.halfWidth]}>
+              <BreathingExercise compact={true} />
+            </View>
+          </View>
+          <View style={styles.cardRow}>
+            <View style={[styles.cardContainer, styles.halfWidth]}>
+              <FocusTimer 
+                defaultDuration={userPreferences.focusTimerDuration} 
+                onComplete={handleFocusComplete}
+                compact={true}
+              />
+            </View>
+            <View style={[styles.cardContainer, styles.halfWidth]}>
+              <WaterTracker 
+                dailyGoal={userPreferences.dailyWaterGoal}
+                onUpdate={handleWaterUpdate}
+                compact={true}
+              />
+            </View>
+          </View>
+        </View>
         
-        <MorningJournal />
-        
-        <FocusTimer 
-          defaultDuration={userPreferences.focusTimerDuration} 
-          onComplete={handleFocusComplete}
-        />
-        
-        <WaterTracker 
-          dailyGoal={userPreferences.dailyWaterGoal}
-          onUpdate={handleWaterUpdate}
-        />
-        
-        <SleepQualityTracker 
-          initialRating={todaySleepQuality?.rating || 0}
-          onRate={handleSleepRating}
-        />
-        
-        <GratitudeJournal 
-          entries={gratitudeEntries}
-          onSave={handleGratitudeEntry}
-        />
-        
-        {dailyQuote && (
-          <DailyQuote 
-            quote={dailyQuote.text}
-            author={dailyQuote.author}
-            onRefresh={() => setDailyQuote(getQuoteOfTheDay())}
-          />
-        )}
-      </ScrollView>
-    </View>
+ </ScrollView>
+    </PhaseBackgroundImage>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.light.background,
-  },
   header: {
-    paddingTop: 60,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-    backgroundColor: Colors.light.background,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.light.border,
+    marginBottom: 8,
   },
   title: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: '700',
-    color: Colors.light.text,
-    marginBottom: 8,
+    marginBottom: 12,
   },
   subtitle: {
     fontSize: 16,
     color: Colors.light.subtext,
+    lineHeight: 22,
   },
   scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 40,
+    paddingHorizontal: 24,
+    paddingBottom: 100,
+    gap: 24, // Add consistent vertical spacing between all direct children
+  },
+  wellnessGrid: {
+    gap: 8,
+  },
+  cardRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 8,
+  },
+  cardContainer: {
+    // Remove background, shadows, and padding - let the component handle its own styling
+  },
+  halfWidth: {
+    flex: 1,
+    minHeight: 140,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
-    marginBottom: 12,
+    color: Colors.light.primary,
+    marginBottom: 16,
   },
   recommendationsContainer: {
-    marginBottom: 24,
+    marginVertical: 24,
+    backgroundColor: 'transparent',
+    borderRadius: 20,
+    padding: 16,
   },
   recommendationCard: {
     backgroundColor: Colors.light.card,
     borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
+    padding: 20,
+    marginBottom: 16,
     borderWidth: 1,
     borderColor: Colors.light.border,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
   },
   recommendationTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.light.text,
+    color: Colors.light.primary,
     marginBottom: 8,
   },
   recommendationDescription: {

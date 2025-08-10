@@ -3,14 +3,18 @@ import { View, Text, StyleSheet, Switch, Animated, Easing, Platform } from 'reac
 import { Clock, Moon, Sun, Sparkles } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { getTimeUntil } from '@/utils/dateUtils';
 import AlarmParticles from './AlarmParticles';
 
 export default function SmartAlarmCard() {
-  const { userPreferences, setUserPreferences } = useAppStore();
+  const { userPreferences, setUserPreferences, currentPhase } = useAppStore();
   const { wakeTimeWindow, wakeDays } = userPreferences;
+  
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
   
   const isAlarmDay = wakeDays.includes(new Date().getDay());
   const [isEnabled, setIsEnabled] = React.useState(isAlarmDay);
@@ -162,6 +166,7 @@ export default function SmartAlarmCard() {
     <Animated.View 
       style={[
         styles.container,
+        { backgroundColor: cardColor },
         {
           shadowOpacity,
           borderColor,
@@ -188,7 +193,7 @@ export default function SmartAlarmCard() {
           </Animated.View>
           <Text style={[
             styles.title,
-            { color: isEnabled ? Colors.light.text : Colors.light.subtext }
+            { color: textColor }
           ]}>
             Smart Alarm
           </Text>
@@ -236,7 +241,7 @@ export default function SmartAlarmCard() {
           
           <Text style={[
             styles.timeWindow,
-            { color: isEnabled ? Colors.light.text : Colors.light.subtext }
+            { color: '#FFFFFF' }
           ]}>
             Wake window: {formatTimeWindow()}
           </Text>
@@ -279,7 +284,6 @@ export default function SmartAlarmCard() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 16,
     marginVertical: 8,

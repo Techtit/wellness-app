@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, ActivityIndicator } from 'react-native';
 import { Newspaper, ChevronRight, RefreshCw, Globe, Calendar, Bell, BookOpen, Tv } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useAppStore } from '@/store/appStore';
@@ -13,8 +13,12 @@ interface EveningBriefingProps {
 }
 
 export default function EveningBriefing({ compact = false }: EveningBriefingProps) {
-  const { weatherData, eveningNewsItems, setEveningNewsItems } = useAppStore();
+  const { weatherData, eveningNewsItems, setEveningNewsItems, currentPhase } = useAppStore();
   const [loading, setLoading] = useState(false);
+  
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
   
   // Replace mock evening news items with real API call
   useEffect(() => {
@@ -105,11 +109,11 @@ export default function EveningBriefing({ compact = false }: EveningBriefingProp
   
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
+      <View style={[styles.compactContainer, { backgroundColor: cardColor }]}>
         <View style={styles.compactHeader}>
           <View style={styles.compactTitleContainer}>
             <Newspaper size={16} color={Colors.light.evening.primary} />
-            <Text style={styles.compactTitle}>Evening Briefing</Text>
+            <Text style={[styles.compactTitle, { color: textColor }]}>Evening Briefing</Text>
           </View>
           
           <Pressable onPress={handleRefresh} style={styles.compactButton}>
@@ -145,11 +149,11 @@ export default function EveningBriefing({ compact = false }: EveningBriefingProp
   }
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
       <View style={styles.header}>
         <View style={styles.titleContainer}>
           <Newspaper size={24} color={Colors.light.evening.primary} />
-          <Text style={styles.title}>Evening Briefing</Text>
+          <Text style={[styles.title, { color: textColor }]}>Evening Briefing</Text>
         </View>
         <Text style={styles.subtitle}>{formatDate(new Date())}</Text>
       </View>
@@ -166,11 +170,11 @@ export default function EveningBriefing({ compact = false }: EveningBriefingProp
               <View key={item.id} style={styles.briefingItem}>
                 <View style={styles.itemHeader}>
                   {getItemIcon(item.category)}
-                  <Text style={styles.itemTitle}>{item.title}</Text>
+                  <Text style={[styles.itemTitle, { color: '#FFFFFF' }]}>{item.title}</Text>
                 </View>
-                <Text style={styles.itemSummary}>{item.summary}</Text>
+                <Text style={[styles.itemSummary, { color: '#FFFFFF' }]}>{item.summary}</Text>
                 <View style={styles.itemFooter}>
-                  <Text style={styles.itemSource}>Source: {item.source}</Text>
+                  <Text style={[styles.itemSource, { color: '#FFFFFF' }]}>Source: {item.source}</Text>
                   <Text style={[styles.itemCategory, { color: getCategoryColor(item.category) }]}>
                     {item.category.charAt(0).toUpperCase() + item.category.slice(1)}
                   </Text>
@@ -209,7 +213,6 @@ const getCategoryColor = (category: string): string => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 20,
     marginVertical: 8,
@@ -220,7 +223,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   compactContainer: {
-    backgroundColor: Colors.light.card,
     borderRadius: 12,
     padding: 12,
     marginVertical: 4,
@@ -251,13 +253,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
     marginLeft: 8,
   },
   compactTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.light.text,
     marginLeft: 4,
   },
   subtitle: {

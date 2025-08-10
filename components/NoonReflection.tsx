@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, Pressable, ScrollView, Platform } from 'react-native';
 import { Star, Camera, Send, Plus, Smile, Frown } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { NoonReflection as NoonReflectionType } from '@/types';
 import { getTodayISODate } from '@/utils/dateUtils';
 import * as Haptics from 'expo-haptics';
+import { MoodIcon } from './MoodIcon';
+import { useAppStore } from '@/store/appStore';
 
 interface NoonReflectionProps {
   onSave?: (reflection: NoonReflectionType) => void;
@@ -12,10 +14,22 @@ interface NoonReflectionProps {
 }
 
 export default function NoonReflection({ onSave, compact = false }: NoonReflectionProps) {
+  const { currentPhase } = useAppStore();
   const [mood, setMood] = useState<'terrible' | 'bad' | 'neutral' | 'good' | 'great' | ''>('');
   const [activities, setActivities] = useState<string[]>([]);
   const [insights, setInsights] = useState('');
   const [currentActivity, setCurrentActivity] = useState('');
+
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
+  const isNightPhase = currentPhase === 'night';
+  
+  // Dynamic title based on phase
+  const getTitle = () => {
+    if (isNightPhase) return 'Night Reflection';
+    return 'Noon Reflection';
+  };
 
   const handleAddActivity = () => {
     if (currentActivity.trim()) {
@@ -47,12 +61,12 @@ export default function NoonReflection({ onSave, compact = false }: NoonReflecti
   };
 
   const renderMoodButtons = () => {
-    const moods: Array<{value: 'terrible' | 'bad' | 'neutral' | 'good' | 'great', emoji: string, label: string}> = [
-      { value: 'terrible', emoji: '😢', label: 'Terrible' },
-      { value: 'bad', emoji: '😞', label: 'Bad' },
-      { value: 'neutral', emoji: '😐', label: 'Neutral' },
-      { value: 'good', emoji: '😊', label: 'Good' },
-      { value: 'great', emoji: '😍', label: 'Great' }
+    const moods: Array<{value: 'terrible' | 'bad' | 'neutral' | 'good' | 'great', label: string}> = [
+      { value: 'terrible', label: 'Terrible' },
+      { value: 'bad', label: 'Bad' },
+      { value: 'neutral', label: 'Neutral' },
+      { value: 'good', label: 'Good' },
+      { value: 'great', label: 'Great' }
     ];
 
     return (
@@ -72,10 +86,11 @@ export default function NoonReflection({ onSave, compact = false }: NoonReflecti
               setMood(moodOption.value);
             }}
           >
-            <Text style={styles.moodEmoji}>{moodOption.emoji}</Text>
+            <MoodIcon mood={moodOption.value} size={20} style={{ marginBottom: 4 }} />
             <Text style={[
               styles.moodLabel,
-              mood === moodOption.value && styles.selectedMoodLabel
+              mood === moodOption.value && styles.selectedMoodLabel,
+              isNightPhase && mood !== moodOption.value && { color: textColor }
             ]}>
               {moodOption.label}
             </Text>
@@ -87,20 +102,28 @@ export default function NoonReflection({ onSave, compact = false }: NoonReflecti
 
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
+      <View style={[styles.compactContainer, { backgroundColor: cardColor }]}>
         <View style={styles.compactHeader}>
-          <Text style={styles.compactTitle}>Noon Reflection</Text>
+          <Text style={[styles.compactTitle, { color: textColor }]}>{getTitle()}</Text>
         </View>
         
         <View style={styles.compactMoodRow}>
-          <Text style={styles.compactLabel}>How's your day?</Text>
+          <Text style={[styles.compactLabel, { color: textColor }]}>How's your day?</Text>
           {renderMoodButtons()}
         </View>
         
         <View style={styles.compactInputContainer}>
           <TextInput
-            style={styles.compactInput}
+            style={[
+              styles.compactInput,
+              isNightPhase && {
+                backgroundColor: '#FFFFFF',
+                color: Colors.light.text,
+                borderColor: '#E5E5E5'
+              }
+            ]}
             placeholder="What insights do you have..."
+            placeholderTextColor={isNightPhase ? Colors.light.subtext : undefined}
             value={insights}
             onChangeText={setInsights}
             multiline
@@ -123,21 +146,29 @@ export default function NoonReflection({ onSave, compact = false }: NoonReflecti
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Noon Reflection</Text>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
+      <Text style={[styles.title, { color: textColor }]}>{getTitle()}</Text>
       
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>How's your day going?</Text>
+        <Text style={[styles.sectionTitle, { color: textColor }]}>How's your day going?</Text>
         {renderMoodButtons()}
       </View>
       
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Activities I did today:</Text>
+        <Text style={[styles.sectionTitle, { color: textColor }]}>Activities I did today:</Text>
         
         <View style={styles.inputContainer}>
           <TextInput
-            style={styles.input}
+            style={[
+              styles.input,
+              isNightPhase && {
+                backgroundColor: '#FFFFFF',
+                color: Colors.light.text,
+                borderColor: '#E5E5E5'
+              }
+            ]}
             placeholder="Add an activity..."
+            placeholderTextColor={isNightPhase ? Colors.light.subtext : undefined}
             value={currentActivity}
             onChangeText={setCurrentActivity}
             onSubmitEditing={handleAddActivity}
@@ -152,19 +183,36 @@ export default function NoonReflection({ onSave, compact = false }: NoonReflecti
         
         <ScrollView style={styles.listContainer}>
           {activities.map((activity, index) => (
-            <View key={index} style={styles.listItem}>
-              <Text style={styles.listItemText}>{activity}</Text>
+            <View key={index} style={[
+              styles.listItem,
+              isNightPhase && {
+                backgroundColor: '#FFFFFF',
+                borderColor: '#E5E5E5'
+              }
+            ]}>
+              <Text style={[
+                styles.listItemText,
+                isNightPhase && { color: Colors.light.text }
+              ]}>{activity}</Text>
             </View>
           ))}
         </ScrollView>
       </View>
       
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Insights and reflections:</Text>
+        <Text style={[styles.sectionTitle, { color: textColor }]}>Insights and reflections:</Text>
         
         <TextInput
-          style={styles.insightsInput}
+          style={[
+            styles.insightsInput,
+            isNightPhase && {
+              backgroundColor: '#FFFFFF',
+              color: Colors.light.text,
+              borderColor: '#E5E5E5'
+            }
+          ]}
           placeholder="Share your thoughts and insights from today..."
+          placeholderTextColor={isNightPhase ? Colors.light.subtext : undefined}
           value={insights}
           onChangeText={setInsights}
           multiline
@@ -189,7 +237,6 @@ export default function NoonReflection({ onSave, compact = false }: NoonReflecti
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 16,
     shadowColor: '#000',
@@ -201,7 +248,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
     marginBottom: 16,
   },
   section: {
@@ -210,7 +256,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15,
     fontWeight: '500',
-    color: Colors.light.text,
     marginBottom: 8,
   },
   moodContainer: {
@@ -311,7 +356,6 @@ const styles = StyleSheet.create({
   
   // Compact styles
   compactContainer: {
-    backgroundColor: Colors.light.card,
     borderRadius: 12,
     padding: 12,
     shadowColor: '#000',
@@ -326,7 +370,6 @@ const styles = StyleSheet.create({
   compactTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   compactMoodRow: {
     marginBottom: 12,
@@ -334,7 +377,6 @@ const styles = StyleSheet.create({
   compactLabel: {
     fontSize: 14,
     fontWeight: '500',
-    color: Colors.light.text,
     marginBottom: 8,
   },
   compactInputContainer: {

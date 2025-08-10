@@ -1,17 +1,22 @@
 import React from 'react';
 import { View, Text, StyleSheet, TextInput } from 'react-native';
 import { MoodEntry } from '@/types';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { getTodayISODate } from '@/utils/dateUtils';
 import { updateMoodMusicWidgetData } from '@/utils/widgetUtils';
 import HapticButton from './HapticButton';
+import { MoodIcon } from './MoodIcon';
 
 export default function MoodSelector() {
-  const { addMoodEntry, moodEntries, userPreferences } = useAppStore();
+  const { addMoodEntry, moodEntries, userPreferences, currentPhase } = useAppStore();
   const [selectedMood, setSelectedMood] = React.useState<MoodEntry['mood'] | null>(null);
   const [notes, setNotes] = React.useState('');
   const [showMusicSuggestion, setShowMusicSuggestion] = React.useState(false);
+  
+  // Get the appropriate card background color and text color based on current phase
+  const cardBackgroundColor = getPhaseCardColor(currentPhase);
+  const cardTextColor = getPhaseCardTextColor(currentPhase);
   
   // Check if user already logged mood today
   const todayEntry = React.useMemo(() => {
@@ -78,17 +83,17 @@ export default function MoodSelector() {
     }
   };
   
-  const moods: Array<{ value: MoodEntry['mood']; label: string }> = [
-    { value: 'terrible', label: '😞' },
-    { value: 'bad', label: '😕' },
-    { value: 'neutral', label: '😐' },
-    { value: 'good', label: '🙂' },
-    { value: 'great', label: '😄' },
+  const moods: Array<{ value: MoodEntry['mood'] }> = [
+    { value: 'terrible' },
+    { value: 'bad' },
+    { value: 'neutral' },
+    { value: 'good' },
+    { value: 'great' },
   ];
   
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>How are you feeling today?</Text>
+    <View style={[styles.container, { backgroundColor: cardBackgroundColor }]}>
+      <Text style={[styles.title, { color: cardTextColor }]}>How are you feeling today?</Text>
       
       <View style={styles.moodContainer}>
         {moods.map((mood) => (
@@ -100,7 +105,7 @@ export default function MoodSelector() {
             ]}
             onPress={() => handleMoodSelect(mood.value)}
           >
-            <Text style={styles.moodEmoji}>{mood.label}</Text>
+            <MoodIcon mood={mood.value} size={32} />
           </HapticButton>
         ))}
       </View>
@@ -108,8 +113,9 @@ export default function MoodSelector() {
       {selectedMood && (
         <View style={styles.notesContainer}>
           <TextInput
-            style={styles.notesInput}
+            style={[styles.notesInput, { color: cardTextColor }]}
             placeholder="Add notes about your mood (optional)"
+            placeholderTextColor={cardTextColor}
             value={notes}
             onChangeText={handleNotesChange}
             multiline
@@ -136,7 +142,6 @@ export default function MoodSelector() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 16,
     marginVertical: 8,
@@ -149,7 +154,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.light.text,
     marginBottom: 16,
   },
   moodContainer: {
@@ -179,7 +183,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   notesInput: {
-    backgroundColor: Colors.light.background,
     borderRadius: 8,
     padding: 12,
     borderWidth: 1,

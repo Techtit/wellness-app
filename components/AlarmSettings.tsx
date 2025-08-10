@@ -47,8 +47,8 @@ export default function AlarmSettings() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     
-    // Navigate to time picker
-    router.push('/alarm-time-picker');
+    // Navigate to settings for alarm configuration
+    router.push('/settings');
   };
   
   // Handle day toggle

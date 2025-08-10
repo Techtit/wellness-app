@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, Animated, Platform } from 'react-native';
 import { Wind } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import * as Haptics from 'expo-haptics';
 
@@ -20,6 +20,10 @@ export default function BreathingExercise({
   const [step, setStep] = useState<'inhale' | 'hold' | 'exhale'>('inhale');
   const [count, setCount] = useState(0);
   const { currentPhase } = useAppStore();
+  
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
   
   const breathAnimation = useRef(new Animated.Value(1)).current;
   const fadeAnimation = useRef(new Animated.Value(1)).current;
@@ -105,14 +109,19 @@ export default function BreathingExercise({
       useNativeDriver: true
     }).start(() => {
       if (active) {
-        setCount(prev => prev + 1);
-        
-        // Stop after 3 cycles
-        if (count >= 2) {
-          stopExercise();
-        } else {
-          animateInhale();
-        }
+        setCount(prev => {
+          const newCount = prev + 1;
+          
+          // Stop after 3 cycles (count 0, 1, 2 = 3 cycles)
+          if (newCount >= 3) {
+            stopExercise();
+          } else {
+            // Use setTimeout to ensure state update completes before next animation
+            setTimeout(() => animateInhale(), 50);
+          }
+          
+          return newCount;
+        });
       }
     });
   };
@@ -134,32 +143,38 @@ export default function BreathingExercise({
   // Compact version
   if (compact) {
     return (
-      <Pressable
-        style={[
-          styles.compactContainer,
-          { borderColor: active ? getPhaseColor() : Colors.light.border }
-        ]}
-        onPress={active ? stopExercise : startExercise}
-      >
-        <View style={styles.compactContent}>
-          <Wind size={20} color={getPhaseColor()} />
-          <View style={styles.compactTextContainer}>
-            <Text style={styles.compactTitle}>{title}</Text>
-            {active && (
-              <Text style={[styles.compactInstruction, { color: getPhaseColor() }]}>
-                {getInstructionText()}
-              </Text>
-            )}
+      <View style={[styles.compactContainer, { backgroundColor: cardColor }]}>
+        <Text style={[styles.compactTitle, { color: textColor }]}>Breathing Exercise</Text>
+        <Text style={styles.compactSubtitle}>Take a moment to breathe and center yourself</Text>
+        
+        {active ? (
+          <View style={styles.compactActiveState}>
+            <Text style={[styles.compactInstruction, { color: getPhaseColor() }]}>
+              {getInstructionText()}
+            </Text>
+            <Pressable 
+              style={[styles.compactStopButton, { backgroundColor: getPhaseColor() }]}
+              onPress={stopExercise}
+            >
+              <Text style={styles.compactButtonText}>Stop</Text>
+            </Pressable>
           </View>
-        </View>
-      </Pressable>
+        ) : (
+          <Pressable 
+            style={[styles.compactStartButton, { backgroundColor: getPhaseColor() }]}
+            onPress={startExercise}
+          >
+            <Text style={styles.compactButtonText}>Start{'\n'}Breathing</Text>
+          </Pressable>
+        )}
+      </View>
     );
   }
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.title, { color: textColor }]}>{title}</Text>
         <Wind size={20} color={getPhaseColor()} />
       </View>
       
@@ -205,7 +220,6 @@ export default function BreathingExercise({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 16,
     shadowColor: '#000',
@@ -223,7 +237,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   description: {
     fontSize: 14,
@@ -271,11 +284,51 @@ const styles = StyleSheet.create({
     color: 'white',
   },
   compactContainer: {
-    backgroundColor: Colors.light.card,
+    flex: 1,
     borderRadius: 12,
     padding: 12,
-    borderWidth: 1,
-    borderColor: Colors.light.border,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  compactTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  compactSubtitle: {
+    fontSize: 14,
+    color: '#FFFFFF',
+    marginBottom: 16,
+  },
+  compactActiveState: {
+    alignItems: 'center',
+    gap: 12,
+  },
+  compactInstruction: {
+    fontSize: 16,
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  compactStartButton: {
+    borderRadius: 25,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    width: '100%',
+  },
+  compactStopButton: {
+    borderRadius: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+  },
+  compactButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '500',
+    textAlign: 'center',
+    lineHeight: 18,
   },
   compactContent: {
     flexDirection: 'row',
@@ -284,15 +337,5 @@ const styles = StyleSheet.create({
   },
   compactTextContainer: {
     flex: 1,
-  },
-  compactTitle: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: Colors.light.text,
-  },
-  compactInstruction: {
-    fontSize: 14,
-    color: Colors.light.primary,
-    marginTop: 4,
   },
 });

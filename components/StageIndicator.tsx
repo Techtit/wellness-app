@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
 import { CognitiveStage, DayPhase } from '@/types';
-import { Colors } from '@/constants/colors';
+import Colors from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { useEffect, useRef } from 'react';
 
@@ -98,6 +98,8 @@ export default function StageIndicator({ onStageChange }: StageIndicatorProps) {
         return Colors.light.work.primary;
       case 'evening':
         return Colors.light.evening.primary;
+      case 'night':
+        return Colors.light.night.primary;
       case 'noon':
         return Colors.light.noon.primary;
       default:
@@ -114,19 +116,33 @@ export default function StageIndicator({ onStageChange }: StageIndicatorProps) {
         return "Work";
       case 'evening':
         return "Evening";
+      case 'night':
+        return "Night";
       case 'noon':
         return "Leisure";
       default:
         return "Morning";
     }
   };
+
+  // Get text color for night phase
+  const getTextColor = () => {
+    return currentPhase === 'night' ? Colors.light.night.text : Colors.light.text;
+  };
   
   // Get stage description
   const getStageDescription = (): string => {
+    // For stage 1, show phase-appropriate message
+    if (cognitiveStage === 1) {
+      if (currentPhase === 'morning') return "Just woke up";
+      if (currentPhase === 'work') return "I am energized";
+      if (currentPhase === 'evening') return "Almost tired";
+      if (currentPhase === 'night') return "Omw to sleep";
+      return "Free time"; // noon phase
+    }
+    
     switch (cognitiveStage) {
       // Morning stages
-      case 1:
-        return "Just woke up";
       case 2:
         return "Morning routine";
       case 3:
@@ -157,7 +173,12 @@ export default function StageIndicator({ onStageChange }: StageIndicatorProps) {
         return "Relaxation";
       
       default:
-        return "Just woke up";
+        // Return phase-appropriate default message
+        if (currentPhase === 'morning') return "Just woke up";
+        if (currentPhase === 'work') return "I am energized";
+        if (currentPhase === 'evening') return "Almost tired";
+        if (currentPhase === 'night') return "Omw to sleep";
+        return "Free time"; // noon phase
     }
   };
   
@@ -202,7 +223,7 @@ export default function StageIndicator({ onStageChange }: StageIndicatorProps) {
         ))}
       </View>
       
-      <Text style={[styles.stageDescription, { color: getPhaseColor(currentPhase) }]}>
+      <Text style={[styles.stageDescription, { color: currentPhase === 'night' ? Colors.light.night.text : getPhaseColor(currentPhase) }]}>
         {getStageDescription()}
       </Text>
     </Animated.View>

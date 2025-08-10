@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, ScrollView, Platform, Animated } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import * as Haptics from 'expo-haptics';
 import Colors from '@/constants/colors';
@@ -13,7 +14,7 @@ import { getQuoteOfTheDay, getPhaseAppropriateQuote } from '@/utils/quoteUtils';
 import { DayPhase } from '@/types';
 
 // Components
-import TimeBasedBackground from '@/components/TimeBasedBackground';
+import PhaseBackgroundImage from '@/components/PhaseBackgroundImage';
 import TimeDisplay from '@/components/TimeDisplay';
 import WeatherWidget from '@/components/WeatherWidget';
 import StageIndicator from '@/components/StageIndicator';
@@ -28,6 +29,7 @@ import BreathingExercise from '@/components/BreathingExercise';
 import DailyQuote from '@/components/DailyQuote';
 import SleepQualityTracker from '@/components/SleepQualityTracker';
 import PersonalizedAffirmation from '@/components/PersonalizedAffirmation';
+
 import MorningBriefing from '@/components/MorningBriefing';
 import GuidedMorningMeditation from '@/components/GuidedMorningMeditation';
 import MorningJournal from '@/components/MorningJournal';
@@ -80,6 +82,7 @@ export default function HomeScreen() {
     checkBadgeConditions
   } = useAppStore();
   
+  const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [showLunchReminder, setShowLunchReminder] = useState(false);
   const [showBreakReminder, setShowBreakReminder] = useState(false);
@@ -423,16 +426,6 @@ export default function HomeScreen() {
         category="morning" 
         compact 
       />
-      
-      <BreathingExercise 
-        title="Morning Breath" 
-        description="Start your day with calm, deep breaths" 
-        compact 
-      />
-      
-      {insights.filter(i => i.type === 'weather' || i.type === 'quote').slice(0, 1).map(insight => (
-        <InsightCard key={insight.id} insight={insight} />
-      ))}
     </View>
   );
   
@@ -702,12 +695,6 @@ export default function HomeScreen() {
         onSave={handleGratitudeEntry}
       />
       
-      <WaterTracker 
-        compact 
-        dailyGoal={userPreferences.dailyWaterGoal}
-        onUpdate={handleWaterUpdate}
-      />
-      
       {dailyQuote && (
         <DailyQuote 
           quote={dailyQuote.text}
@@ -756,11 +743,6 @@ export default function HomeScreen() {
         title="Evening Meditation"
         description="Reflect on your day and release tension"
         onComplete={handleMeditationComplete}
-      />
-      
-      <MorningJournal 
-        title="Evening Reflection" 
-        prompt="What went well today? What are you looking forward to tomorrow?" 
       />
       
       <PersonalizedAffirmation 
@@ -1000,10 +982,13 @@ export default function HomeScreen() {
   };
   
   return (
-    <TimeBasedBackground>
+    <PhaseBackgroundImage>
       <StatusBar style="auto" />
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: 40 + insets.bottom }
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <StageIndicator />
@@ -1024,7 +1009,7 @@ export default function HomeScreen() {
           />
         </Animated.View>
       )}
-    </TimeBasedBackground>
+    </PhaseBackgroundImage>
   );
 }
 
@@ -1057,7 +1042,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 100,
     left: 0,
-    right: 0,
+        right: 0,
     alignItems: 'center',
     zIndex: 1000,
   },

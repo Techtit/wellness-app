@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView } from 'react-native';
 import { CheckCircle2, Circle, Plus, ChevronDown, ChevronUp, Clock, Flag, Trash2 } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { WorkTask } from '@/types';
 import HapticButton from './HapticButton';
@@ -11,10 +11,14 @@ interface WorkTaskManagerProps {
 }
 
 export default function WorkTaskManager({ compact = false }: WorkTaskManagerProps) {
-  const { workTasks, addWorkTask, updateWorkTask } = useAppStore();
+  const { workTasks, addWorkTask, updateWorkTask, currentPhase } = useAppStore();
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
   const [showCompleted, setShowCompleted] = useState(false);
+  
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
   
   const handleAddTask = () => {
     if (newTaskTitle.trim()) {
@@ -98,9 +102,9 @@ export default function WorkTaskManager({ compact = false }: WorkTaskManagerProp
   
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
+      <View style={[styles.compactContainer, { backgroundColor: cardColor }]}>
         <View style={styles.compactHeader}>
-          <Text style={styles.compactTitle}>Work Tasks</Text>
+          <Text style={[styles.compactTitle, { color: textColor }]}>Work Tasks</Text>
           <HapticButton 
             style={styles.compactFilterButton}
             onPress={() => setShowCompleted(!showCompleted)}
@@ -189,9 +193,9 @@ export default function WorkTaskManager({ compact = false }: WorkTaskManagerProp
   }
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>Work Tasks</Text>
+        <Text style={[styles.title, { color: textColor }]}>Work Tasks</Text>
         <HapticButton 
           style={styles.filterButton}
           onPress={() => setShowCompleted(!showCompleted)}
@@ -379,7 +383,6 @@ export default function WorkTaskManager({ compact = false }: WorkTaskManagerProp
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 20,
     marginVertical: 8,
@@ -390,7 +393,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   compactContainer: {
-    backgroundColor: Colors.light.card,
     borderRadius: 12,
     padding: 12,
     marginVertical: 4,
@@ -415,12 +417,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   compactTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   filterButton: {
     paddingHorizontal: 12,

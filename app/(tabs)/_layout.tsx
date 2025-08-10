@@ -1,56 +1,82 @@
-import React from 'react';
-import { Tabs } from 'expo-router';
-import { Home, Calendar, BarChart3, Settings, User } from 'lucide-react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/colors';
+import SplashScreen from '@/components/SplashScreen';
+import GlassNavigationBar from '@/components/GlassNavigationBar';
+import ErrorBoundary from '@/components/ErrorBoundary';
+
+// Import screen components
+import HomeScreen from './index';
+import WellnessScreen from './wellness';
+import ProfileScreen from './profile';
 
 export default function TabsLayout() {
+  const [showSplash, setShowSplash] = useState(true);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const insets = useSafeAreaInsets();
+
+  console.log('📱 TabsLayout State:', { showSplash, currentIndex });
+
+  const handleSplashComplete = () => {
+    console.log('✅ Splash screen completed');
+    setShowSplash(false);
+  };
+
+  const handleTabPress = (index: number) => {
+    console.log('📱 Tab pressed:', index);
+    setCurrentIndex(index);
+  };
+
+  const pages = [
+    {
+      name: 'Home',
+      component: HomeScreen,
+    },
+    {
+      name: 'Wellness',
+      component: WellnessScreen,
+    },
+    {
+      name: 'Profile',
+      component: ProfileScreen,
+    },
+  ];
+
+  const renderCurrentScreen = () => {
+    const CurrentComponent = pages[currentIndex].component;
+    return <CurrentComponent />;
+  };
+
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors.light.primary,
-        tabBarInactiveTintColor: Colors.light.inactive,
-        tabBarStyle: {
-          borderTopWidth: 1,
-          borderTopColor: Colors.light.border,
-        },
-        headerShown: false,
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="feed"
-        options={{
-          title: 'Feed',
-          tabBarIcon: ({ color, size }) => <Calendar size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="wellness"
-        options={{
-          title: 'Wellness',
-          tabBarIcon: ({ color, size }) => <BarChart3 size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: 'Settings',
-          tabBarIcon: ({ color, size }) => <Settings size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
-        }}
-      />
-    </Tabs>
+    <ErrorBoundary onError={(error, errorInfo) => {
+      console.error('🚨 Tabs Layout Error:', error);
+      console.error('Error Info:', errorInfo);
+    }}>
+      <View style={styles.container}>
+        {showSplash && <SplashScreen onAnimationComplete={handleSplashComplete} />}
+        {!showSplash && (
+          <>
+            <View style={styles.screenContainer}>
+              {renderCurrentScreen()}
+            </View>
+            <GlassNavigationBar
+              currentIndex={currentIndex}
+              onTabPress={handleTabPress}
+            />
+          </>
+        )}
+      </View>
+    </ErrorBoundary>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.light.background,
+  },
+  screenContainer: {
+    flex: 1,
+  },
+});

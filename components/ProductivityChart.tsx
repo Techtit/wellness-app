@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { BarChart3 } from 'lucide-react-native';
 
@@ -9,7 +9,11 @@ interface ProductivityChartProps {
 }
 
 export default function ProductivityChart({ compact = false }: ProductivityChartProps) {
-  const { productivityMetrics, focusSessions, workTasks } = useAppStore();
+  const { productivityMetrics, focusSessions, workTasks, currentPhase } = useAppStore();
+  
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
   
   // Calculate productivity metrics
   const totalFocusMinutes = focusSessions.reduce((sum, session) => {
@@ -27,10 +31,10 @@ export default function ProductivityChart({ compact = false }: ProductivityChart
   
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
+      <View style={[styles.compactContainer, { backgroundColor: cardColor }]}>
         <View style={styles.compactHeader}>
           <BarChart3 size={16} color={Colors.light.work.primary} />
-          <Text style={styles.compactTitle}>Productivity</Text>
+          <Text style={[styles.compactTitle, { color: textColor }]}>Productivity</Text>
         </View>
         
         <View style={styles.compactMetricsContainer}>
@@ -54,8 +58,8 @@ export default function ProductivityChart({ compact = false }: ProductivityChart
   }
   
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Productivity Insights</Text>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
+      <Text style={[styles.title, { color: textColor }]}>Productivity Insights</Text>
       
       <View style={styles.metricsContainer}>
         <View style={styles.metric}>
@@ -103,7 +107,6 @@ export default function ProductivityChart({ compact = false }: ProductivityChart
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 20,
     marginVertical: 8,
@@ -114,7 +117,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   compactContainer: {
-    backgroundColor: Colors.light.card,
     borderRadius: 12,
     padding: 12,
     marginVertical: 4,
@@ -127,7 +129,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
     marginBottom: 16,
   },
   compactHeader: {
@@ -138,7 +139,6 @@ const styles = StyleSheet.create({
   compactTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.light.text,
     marginLeft: 8,
   },
   metricsContainer: {

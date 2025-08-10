@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import { Play, Pause, RotateCcw } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useAppStore } from '@/store/appStore';
@@ -23,6 +23,10 @@ export default function FocusTimer({
   const [timeLeft, setTimeLeft] = useState(duration);
   const [isActive, setIsActive] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
+  
+  // Get the appropriate card background color and text color based on current phase
+  const cardBackgroundColor = getPhaseCardColor(currentPhase);
+  const cardTextColor = getPhaseCardTextColor(currentPhase);
   
   const progressAnimation = useRef(new Animated.Value(0)).current;
   
@@ -101,17 +105,20 @@ export default function FocusTimer({
   
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
-        <View style={styles.compactHeader}>
-          <Text style={styles.compactTitle}>Focus Timer</Text>
-          <Text style={[styles.compactTime, { color: getPhaseColor() }]}>{formatTime(timeLeft)}</Text>
-        </View>
+      <View style={[styles.compactContainer, { backgroundColor: cardBackgroundColor }]}>
+        <Text style={[styles.compactTitle, { color: cardTextColor }]}>Focus Timer</Text>
+        <Text style={[styles.compactSubtitle, { color: cardTextColor }]}>Ready to focus?</Text>
+        
+        <Text style={[styles.compactTimerText, { color: getPhaseColor() }]}>{formatTime(timeLeft)}</Text>
         
         <View style={styles.compactProgressContainer}>
-          <Animated.View 
+          <View 
             style={[
-              styles.progressBar,
-              { width: progressWidth, backgroundColor: getPhaseColor() }
+              styles.compactProgressBar, 
+              { 
+                width: `${((duration - timeLeft) / duration) * 100}%`,
+                backgroundColor: getPhaseColor()
+              }
             ]} 
           />
         </View>
@@ -121,16 +128,16 @@ export default function FocusTimer({
             title={isActive ? 'Pause' : 'Start'}
             onPress={toggleTimer}
             hapticType="medium"
-            style={styles.compactButton}
-            textStyle={styles.buttonText}
+            style={[styles.compactStartPauseButton, { backgroundColor: getPhaseColor() }]}
+            textStyle={styles.compactButtonText}
           />
           
           <HapticButton
             title="Reset"
             onPress={resetTimer}
             hapticType="light"
-            style={styles.secondaryButton}
-            textStyle={styles.secondaryButtonText}
+            style={styles.compactResetButton}
+            textStyle={styles.compactResetText}
           />
         </View>
       </View>
@@ -138,10 +145,10 @@ export default function FocusTimer({
   }
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardBackgroundColor }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>Focus Timer</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.title, { color: cardTextColor }]}>Focus Timer</Text>
+        <Text style={[styles.subtitle, { color: cardTextColor }]}>
           {isActive ? 'Stay focused' : isCompleted ? 'Great job!' : 'Ready to focus?'}
         </Text>
       </View>
@@ -182,7 +189,6 @@ export default function FocusTimer({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 20,
     marginVertical: 8,
@@ -193,15 +199,65 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   compactContainer: {
-    backgroundColor: Colors.light.card,
+    flex: 1,
     borderRadius: 12,
     padding: 12,
-    marginVertical: 4,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 4,
     elevation: 1,
+  },
+  compactTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  compactSubtitle: {
+    fontSize: 14,
+    marginBottom: 16,
+  },
+  compactTimerText: {
+    fontSize: 24,
+    fontWeight: '300',
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  compactControls: {
+    flexDirection: 'column',
+    gap: 8,
+    marginTop: 'auto',
+  },
+  compactStartPauseButton: {
+    borderRadius: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 36,
+  },
+  compactResetButton: {
+    backgroundColor: 'transparent',
+    borderRadius: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 36,
+  },
+  compactButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '500',
+    textAlign: 'center',
+    lineHeight: 16,
+  },
+  compactResetText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '500',
+    textAlign: 'center',
+    lineHeight: 16,
   },
   header: {
     marginBottom: 20,
@@ -215,17 +271,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
     marginBottom: 4,
-  },
-  compactTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.light.text,
   },
   subtitle: {
     fontSize: 14,
-    color: Colors.light.subtext,
   },
   timerContainer: {
     alignItems: 'center',
@@ -234,13 +283,11 @@ const styles = StyleSheet.create({
   timerText: {
     fontSize: 48,
     fontWeight: '300',
-    color: Colors.light.text,
     marginBottom: 16,
   },
   compactTime: {
     fontSize: 16,
     fontWeight: '500',
-    color: Colors.light.primary,
   },
   progressContainer: {
     height: 8,
@@ -257,6 +304,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: 8,
   },
+  compactProgressBar: {
+    height: '100%',
+    borderRadius: 2,
+  },
   progressBar: {
     height: '100%',
     backgroundColor: Colors.light.primary,
@@ -266,11 +317,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 12,
-  },
-  compactControls: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 8,
   },
   controlButton: {
     flex: 1,

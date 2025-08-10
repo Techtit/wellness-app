@@ -46,6 +46,7 @@ export interface PeriodDay {
 
 export interface UserPreferences {
   name: string;
+  email?: string; // Optional email field
   wakeTimeWindow: TimeWindow;
   workTimeWindow: TimeWindow;
   eveningTimeWindow: TimeWindow;
@@ -79,9 +80,12 @@ export interface UserPreferences {
   enableBadges: boolean;
   showBadgeProgress: boolean;
   // New alarm-specific preferences
-  enableSmartWakeup?: boolean;
-  enableGentleWakeup?: boolean;
-  enableAlarmVibration?: boolean;
+  enableSmartWakeup: boolean;
+  enableGentleWakeup: boolean;
+  enableAlarmVibration: boolean;
+  enableRecurringAlarms: boolean;
+  alarmWindowStart: string;
+  alarmWindowEnd: string;
   // New preferences for additional features
   enableSunlightReminders?: boolean;
   enableMoodMusicSync?: boolean;
@@ -110,15 +114,73 @@ export interface WeatherData {
     high: number;
     low: number;
   };
+  // Enhanced weather data
+  feelsLike: number;
+  humidity: number;
+  windSpeed: number;
+  windDirection: string;
+  pressure: number;
+  visibility: number;
+  uvIndex: number;
+  chanceOfRain: number;
+  chanceOfSnow: number;
+  hourlyForecast: HourlyForecast[];
+  alerts: WeatherAlert[];
+  airQuality?: AirQuality;
+  threeDayForecast: DayForecast[];
+}
+
+export interface HourlyForecast {
+  time: string;
+  temperature: number;
+  condition: string;
+  icon: string;
+  chanceOfRain: number;
+  chanceOfSnow: number;
+}
+
+export interface WeatherAlert {
+  headline: string;
+  msgtype: string;
+  severity: string;
+  urgency: string;
+  areas: string;
+  category: string;
+  certainty: string;
+  event: string;
+  note: string;
+  effective: string;
+  expires: string;
+  desc: string;
+  instruction: string;
+}
+
+export interface AirQuality {
+  pm2_5: number;
+  pm10: number;
+  usEpaIndex: number;
+  gbDefraIndex: number;
+}
+
+export interface DayForecast {
+  date: string;
+  high: number;
+  low: number;
+  condition: string;
+  icon: string;
+  chanceOfRain: number;
+  chanceOfSnow: number;
 }
 
 export interface AIInsight {
   id: string;
-  type: 'weather' | 'productivity' | 'health' | 'quote' | 'science' | 'tip';
-  title: string;
-  content: string;
+  type: 'weather' | 'productivity' | 'health' | 'quote' | 'science' | 'tip' | 'affirmation' | 'focus' | 'leisure';
+  title?: string;
+  content?: string;
+  text?: string; // For backward compatibility with aiUtils.ts
   source?: string;
-  date: string;
+  date?: string;
+  createdAt?: string; // For backward compatibility with aiUtils.ts
   phase?: DayPhase;
   saved?: boolean;
 }
@@ -449,4 +511,34 @@ export interface CheckInResponse {
   answer: string;
   category: CheckInCategory;
   journalResponse?: string;
+}
+
+export interface AlarmStatus {
+  isScheduled: boolean;
+  nextAlarmTime: Date | null;
+}
+
+export interface SleepRecord {
+  id: string;
+  date: string;
+  sleepTime: string;
+  wakeTime: string;
+  interruptions: number;
+  caffeineIntake: number;
+  phoneUsage: number;
+  stressLevel: number;
+}
+
+export interface SleepAnalysis {
+  sleepDuration: number; // in hours
+  sleepEfficiency: number; // percentage
+  deepSleepPercentage: number;
+  remSleepPercentage: number;
+  sleepDebt: number; // in hours, negative means surplus
+}
+
+export interface SleepRecommendation {
+  type: 'bedtime' | 'caffeine' | 'phone' | 'stress' | 'environment';
+  message: string;
+  priority: 'high' | 'medium' | 'low';
 }

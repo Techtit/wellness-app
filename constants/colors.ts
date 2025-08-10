@@ -129,13 +129,33 @@ export const Colors = {
     }
   },
   gradients: {
-    morning: ['#FFE5B4', '#FF9D7D', '#FFFFFF'] as readonly [string, string, string],
-    work: ['#D1E1FF', '#5B8AF9', '#FFFFFF'] as readonly [string, string, string],
-    evening: ['#9370DB', '#6A5ACD', '#F8F5FF'] as readonly [string, string, string], // More vibrant purple gradient
-    night: ['#2C3E50', '#1A1A2E', '#121212'] as readonly [string, string, string], // Deep blue-black gradient
-    noon: ['#FFDF8C', '#FFB347', '#FFFFFF'] as readonly [string, string, string],
-    period: ['#FFD6E5', '#FF84B7', '#FFF5F8'] as readonly [string, string, string], // Pink gradient for period tracking
+    morning: ['#FFE5B4', '#FCA996', '#FFFFFF'] as readonly [string, string, string], // Back to original coral
+    work: ['#D1E1FF', '#18477A', '#FFFFFF'] as readonly [string, string, string], // Back to original blue
+    evening: ['#9370DB', '#4B3B60', '#F8F5FF'] as readonly [string, string, string], // Back to original purple
+    night: ['#2C3E50', '#2C2436', '#121212'] as readonly [string, string, string], // Back to original night
+    noon: ['#FFDF8C', '#FFB347', '#FFFFFF'] as readonly [string, string, string], // Unchanged
+    period: ['#FFD6E5', '#FF84B7', '#FFF5F8'] as readonly [string, string, string], // Unchanged
   },
+  
+  // Phase-based card background colors - Original colors for white text contrast
+  phaseCardColors: {
+    morning: '#FCA996', // Original coral-peach - provides good contrast with white text
+    work: '#18477A', // Original blue - professional with white text
+    evening: '#4B3B60', // Original purple - evening mood with white text
+    night: '#2C2436', // Original deep purple - night ambiance with white text
+    noon: '#FFB347', // Noon orange (unchanged)
+  },
+};
+
+// Utility function to get the phase-appropriate card background color
+export const getPhaseCardColor = (phase: 'morning' | 'work' | 'evening' | 'night' | 'noon' = 'morning') => {
+  return Colors.phaseCardColors[phase] || Colors.light.card;
+};
+
+// Utility function to get the phase-appropriate text color for cards - White font everywhere
+export const getPhaseCardTextColor = (phase: 'morning' | 'work' | 'evening' | 'night' | 'noon' = 'morning') => {
+  // White text across ALL phases for consistent readability and modern aesthetic
+  return '#FFFFFF';
 };
 
 // Add default export

@@ -10,7 +10,7 @@ interface TimeDisplayProps {
 
 export default function TimeDisplay({ compact = false }: TimeDisplayProps) {
   const [currentTime, setCurrentTime] = useState(new Date());
-  const { userPreferences } = useAppStore();
+  const { userPreferences, currentPhase } = useAppStore();
   
   useEffect(() => {
     // Update time every minute
@@ -59,20 +59,30 @@ export default function TimeDisplay({ compact = false }: TimeDisplayProps) {
       return `Good evening, ${userPreferences.name}`;
     }
   };
+
+  // White text everywhere for consistency
+  const getTextColor = () => {
+    return '#FFFFFF'; // White text for all phases
+  };
+
+  // White subtext everywhere for consistency  
+  const getSubTextColor = () => {
+    return '#FFFFFF'; // White subtext for all phases
+  };
   
   if (compact) {
     return (
       <View style={styles.compactContainer}>
-        <Text style={styles.compactTime}>{formatTime(currentTime)}</Text>
+        <Text style={[styles.compactTime, { color: getTextColor() }]}>{formatTime(currentTime)}</Text>
       </View>
     );
   }
   
   return (
     <View style={styles.container}>
-      <Text style={styles.greeting}>{getGreeting()}</Text>
-      <Text style={styles.time}>{formatTime(currentTime)}</Text>
-      <Text style={styles.date}>{formatDate(currentTime)}</Text>
+      <Text style={[styles.greeting, { color: getTextColor() }]}>{getGreeting()}</Text>
+      <Text style={[styles.time, { color: getTextColor() }]}>{formatTime(currentTime)}</Text>
+      <Text style={[styles.date, { color: getSubTextColor() }]}>{formatDate(currentTime)}</Text>
     </View>
   );
 }
@@ -87,22 +97,18 @@ const styles = StyleSheet.create({
   greeting: {
     fontSize: 24,
     fontWeight: '600',
-    color: Colors.light.text,
     marginBottom: 4,
   },
   time: {
     fontSize: 36,
     fontWeight: '300',
-    color: Colors.light.text,
     marginBottom: 4,
   },
   date: {
     fontSize: 16,
-    color: Colors.light.subtext,
   },
   compactTime: {
     fontSize: 18,
     fontWeight: '500',
-    color: Colors.light.text,
   },
 });

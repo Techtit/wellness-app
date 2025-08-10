@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Heart, RefreshCw } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { Affirmation } from '@/types';
 import { Platform } from 'react-native';
@@ -39,6 +39,10 @@ export default function PersonalizedAffirmation({
         return Colors.light.primary;
     }
   };
+  
+  // Get the appropriate card background color and text color based on current phase
+  const cardBackgroundColor = getPhaseCardColor(currentPhase);
+  const cardTextColor = getPhaseCardTextColor(currentPhase);
   
   // Affirmation categories
   const affirmations: Record<string, string[]> = {
@@ -192,6 +196,7 @@ export default function PersonalizedAffirmation({
     }
     
     setCurrentAffirmation({
+      id: `affirmation-${Date.now()}`,
       text,
       category: selectedCategory as any
     });
@@ -201,14 +206,14 @@ export default function PersonalizedAffirmation({
   if (compact) {
     return (
       <Pressable
-        style={styles.compactContainer}
+        style={[styles.compactContainer, { backgroundColor: cardBackgroundColor }]}
         onPress={generateAffirmation}
       >
         <View style={styles.compactContent}>
-          <Heart size={20} color={getPhaseColor()} />
+          <Heart size={20} color={currentPhase === 'morning' ? '#FFFFFF' : getPhaseColor()} />
           <View style={styles.compactTextContainer}>
-            <Text style={styles.compactTitle}>Daily Affirmation</Text>
-            <Text style={styles.compactAffirmation}>
+            <Text style={[styles.compactTitle, { color: cardTextColor }]}>Daily Affirmation</Text>
+            <Text style={[styles.compactAffirmation, { color: cardTextColor }]}>
               {currentAffirmation?.text || "I am capable of achieving my goals."}
             </Text>
           </View>
@@ -218,26 +223,26 @@ export default function PersonalizedAffirmation({
   }
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardBackgroundColor }]}>
       <View style={styles.header}>
-        <Text style={[styles.title, { color: getPhaseColor() }]}>Daily Affirmation</Text>
+        <Text style={[styles.title, { color: cardTextColor }]}>Daily Affirmation</Text>
         <Pressable 
           onPress={generateAffirmation}
           style={styles.refreshButton}
         >
-          <RefreshCw size={20} color={getPhaseColor()} />
+          <RefreshCw size={20} color={currentPhase === 'morning' ? '#FFFFFF' : getPhaseColor()} />
         </Pressable>
       </View>
       
       <View 
         style={[
           styles.affirmationContainer,
-          { borderColor: getPhaseColor(), backgroundColor: currentPhase === 'evening' ? `${Colors.light.evening.primary}05` : Colors.light.background }
+          { borderColor: getPhaseColor(), backgroundColor: cardBackgroundColor }
         ]}
       >
         <Text style={[
           styles.affirmationText,
-          currentPhase === 'evening' && styles.eveningAffirmationText
+          { color: cardTextColor }
         ]}>
           {currentAffirmation?.text || "I am capable of achieving my goals."}
         </Text>
@@ -248,7 +253,6 @@ export default function PersonalizedAffirmation({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 16,
     shadowColor: '#000',
@@ -266,7 +270,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   refreshButton: {
     width: 36,
@@ -277,7 +280,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.background,
   },
   affirmationContainer: {
-    backgroundColor: Colors.light.background,
     borderRadius: 12,
     padding: 16,
     borderLeftWidth: 4,
@@ -285,7 +287,6 @@ const styles = StyleSheet.create({
   affirmationText: {
     fontSize: 18,
     fontWeight: '500',
-    color: Colors.light.text,
     lineHeight: 26,
     fontStyle: 'italic',
     textAlign: 'center',
@@ -294,7 +295,6 @@ const styles = StyleSheet.create({
     color: Colors.light.evening.text,
   },
   compactContainer: {
-    backgroundColor: Colors.light.card,
     borderRadius: 12,
     padding: 12,
   },
@@ -309,12 +309,10 @@ const styles = StyleSheet.create({
   compactTitle: {
     fontSize: 16,
     fontWeight: '500',
-    color: Colors.light.text,
     marginBottom: 4,
   },
   compactAffirmation: {
     fontSize: 14,
-    color: Colors.light.text,
     fontStyle: 'italic',
   },
 });

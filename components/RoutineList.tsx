@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { Check, Clock } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { RoutineItem } from '@/types';
 
@@ -13,10 +13,14 @@ interface RoutineListProps {
 export default function RoutineList({ title = "Today's Routine", filter }: RoutineListProps) {
   const { currentRoutine, updateRoutineItem, currentPhase } = useAppStore();
   
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
+  
   if (!currentRoutine || currentRoutine.items.length === 0) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>{title}</Text>
+      <View style={[styles.container, { backgroundColor: cardColor }]}>
+        <Text style={[styles.title, { color: textColor }]}>{title}</Text>
         <Text style={styles.emptyText}>No routine items available</Text>
       </View>
     );
@@ -29,8 +33,8 @@ export default function RoutineList({ title = "Today's Routine", filter }: Routi
   
   if (items.length === 0) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>{title}</Text>
+      <View style={[styles.container, { backgroundColor: cardColor }]}>
+        <Text style={[styles.title, { color: textColor }]}>{title}</Text>
         <Text style={styles.emptyText}>No matching routine items</Text>
       </View>
     );
@@ -60,9 +64,9 @@ export default function RoutineList({ title = "Today's Routine", filter }: Routi
   };
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.title, { color: textColor }]}>{title}</Text>
         <Text style={styles.progress}>
           {completedCount}/{items.length}
         </Text>
@@ -150,7 +154,6 @@ function formatCategory(category: string): string {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 16,
     shadowColor: '#000',
@@ -168,7 +171,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   progress: {
     fontSize: 14,

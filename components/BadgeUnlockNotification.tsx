@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
 import { Award } from 'lucide-react-native';
-import { Colors } from '@/constants/colors';
+import Colors from '@/constants/colors';
 import { Badge } from '@/types';
 
 interface BadgeUnlockNotificationProps {

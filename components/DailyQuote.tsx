@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable, Share, Platform } from 'react-native';
 import { RefreshCw, Share2 } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import * as Haptics from 'expo-haptics';
 import { useAppStore } from '@/store/appStore';
 
@@ -37,6 +37,10 @@ export default function DailyQuote({
         return Colors.light.primary;
     }
   };
+  
+  // Get the appropriate card background color and text color based on current phase
+  const cardBackgroundColor = getPhaseCardColor(currentPhase);
+  const cardTextColor = getPhaseCardTextColor(currentPhase);
   
   // Get title based on category/phase
   const getTitle = () => {
@@ -80,23 +84,23 @@ export default function DailyQuote({
   
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
+      <View style={[styles.compactContainer, { backgroundColor: cardBackgroundColor }]}>
         <View style={styles.compactHeader}>
-          <Text style={styles.compactTitle}>{getTitle()}</Text>
+          <Text style={[styles.compactTitle, { color: cardTextColor }]}>{getTitle()}</Text>
           <Pressable onPress={handleRefresh}>
             <RefreshCw size={16} color={getPhaseColor()} />
           </Pressable>
         </View>
-        <Text style={styles.compactQuote}>"{quote}"</Text>
-        <Text style={styles.compactAuthor}>— {author}</Text>
+        <Text style={[styles.compactQuote, { color: cardTextColor }]}>"{quote}"</Text>
+        <Text style={[styles.compactAuthor, { color: cardTextColor }]}>— {author}</Text>
       </View>
     );
   }
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardBackgroundColor }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>{getTitle()}</Text>
+        <Text style={[styles.title, { color: cardTextColor }]}>{getTitle()}</Text>
         <View style={styles.actions}>
           <Pressable onPress={handleShare} style={styles.actionButton}>
             <Share2 size={20} color={getPhaseColor()} />
@@ -110,11 +114,11 @@ export default function DailyQuote({
       <View 
         style={[
           styles.quoteContainer,
-          { borderColor: getPhaseColor() }
+          { borderColor: getPhaseColor(), backgroundColor: cardBackgroundColor }
         ]}
       >
-        <Text style={styles.quoteText}>"{quote}"</Text>
-        <Text style={styles.authorText}>— {author}</Text>
+        <Text style={[styles.quoteText, { color: cardTextColor }]}>"{quote}"</Text>
+        <Text style={[styles.authorText, { color: cardTextColor }]}>— {author}</Text>
       </View>
     </View>
   );
@@ -122,7 +126,6 @@ export default function DailyQuote({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 16,
     shadowColor: '#000',
@@ -140,7 +143,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   actions: {
     flexDirection: 'row',
@@ -155,7 +157,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   quoteContainer: {
-    backgroundColor: Colors.light.background,
     borderRadius: 12,
     padding: 16,
     borderLeftWidth: 4,
@@ -163,18 +164,15 @@ const styles = StyleSheet.create({
   quoteText: {
     fontSize: 18,
     fontWeight: '500',
-    color: Colors.light.text,
     lineHeight: 26,
     fontStyle: 'italic',
     marginBottom: 12,
   },
   authorText: {
     fontSize: 16,
-    color: Colors.light.subtext,
     textAlign: 'right',
   },
   compactContainer: {
-    backgroundColor: Colors.light.card,
     borderRadius: 12,
     padding: 12,
   },
@@ -187,11 +185,9 @@ const styles = StyleSheet.create({
   compactTitle: {
     fontSize: 16,
     fontWeight: '500',
-    color: Colors.light.text,
   },
   compactQuote: {
     fontSize: 14,
-    color: Colors.light.text,
     fontStyle: 'italic',
     marginBottom: 4,
   },

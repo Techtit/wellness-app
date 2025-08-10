@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Image, Linking } from 'react-native';
 import { Tv, ExternalLink, ThumbsUp, ThumbsDown } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useAppStore } from '@/store/appStore';
 
 interface MediaRecommendationProps {
   compact?: boolean;
@@ -64,9 +65,14 @@ const MEDIA_RECOMMENDATIONS = [
 ];
 
 export default function MediaRecommendation({ compact = false }: MediaRecommendationProps) {
+  const { currentPhase } = useAppStore();
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
   const [likedMedia, setLikedMedia] = useState<string[]>([]);
   const [dislikedMedia, setDislikedMedia] = useState<string[]>([]);
+  
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
   
   const currentMedia = MEDIA_RECOMMENDATIONS[currentMediaIndex];
   const isLiked = likedMedia.includes(currentMedia.id);
@@ -111,11 +117,11 @@ export default function MediaRecommendation({ compact = false }: MediaRecommenda
   
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
+      <View style={[styles.compactContainer, { backgroundColor: cardColor }]}>
         <View style={styles.compactHeader}>
           <View style={styles.compactTitleContainer}>
             <Tv size={16} color={Colors.light.evening.primary} />
-            <Text style={styles.compactTitle}>Evening Media</Text>
+            <Text style={[styles.compactTitle, { color: textColor }]}>Evening Media</Text>
           </View>
         </View>
         
@@ -132,11 +138,11 @@ export default function MediaRecommendation({ compact = false }: MediaRecommenda
   }
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
       <View style={styles.header}>
         <View style={styles.titleContainer}>
           <Tv size={24} color={Colors.light.evening.primary} />
-          <Text style={styles.title}>Evening Viewing</Text>
+          <Text style={[styles.title, { color: textColor }]}>Evening Viewing</Text>
         </View>
       </View>
       
@@ -154,14 +160,14 @@ export default function MediaRecommendation({ compact = false }: MediaRecommenda
         </Pressable>
         
         <View style={styles.mediaInfo}>
-          <Text style={styles.mediaTitle}>{currentMedia.title}</Text>
-          <Text style={styles.mediaCreator}>{currentMedia.creator}</Text>
+          <Text style={[styles.mediaTitle, { color: '#FFFFFF' }]}>{currentMedia.title}</Text>
+          <Text style={[styles.mediaCreator, { color: '#FFFFFF' }]}>{currentMedia.creator}</Text>
           
           <View style={styles.categoryPill}>
             <Text style={styles.categoryText}>{currentMedia.category}</Text>
           </View>
           
-          <Text style={styles.mediaDescription}>{currentMedia.description}</Text>
+          <Text style={[styles.mediaDescription, { color: '#FFFFFF' }]}>{currentMedia.description}</Text>
         </View>
         
         <View style={styles.actionButtons}>
@@ -213,7 +219,6 @@ export default function MediaRecommendation({ compact = false }: MediaRecommenda
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 20,
     marginVertical: 8,
@@ -224,7 +229,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   compactContainer: {
-    backgroundColor: Colors.light.card,
     borderRadius: 12,
     padding: 12,
     marginVertical: 4,
@@ -251,13 +255,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
     marginLeft: 8,
   },
   compactTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.light.text,
     marginLeft: 4,
   },
   mediaContainer: {

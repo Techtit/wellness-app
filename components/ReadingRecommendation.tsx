@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
 import { BookOpen, ChevronDown, ChevronUp, Heart } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useAppStore } from '@/store/appStore';
 
 interface ReadingRecommendationProps {
   compact?: boolean;
@@ -54,9 +55,14 @@ const BOOK_RECOMMENDATIONS = [
 ];
 
 export default function ReadingRecommendation({ compact = false }: ReadingRecommendationProps) {
+  const { currentPhase } = useAppStore();
   const [expanded, setExpanded] = useState(false);
   const [currentBookIndex, setCurrentBookIndex] = useState(0);
   const [savedBooks, setSavedBooks] = useState<string[]>([]);
+  
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
   
   const currentBook = BOOK_RECOMMENDATIONS[currentBookIndex];
   const isSaved = savedBooks.includes(currentBook.id);
@@ -89,11 +95,11 @@ export default function ReadingRecommendation({ compact = false }: ReadingRecomm
   
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
+      <View style={[styles.compactContainer, { backgroundColor: cardColor }]}>
         <View style={styles.compactHeader}>
           <View style={styles.compactTitleContainer}>
             <BookOpen size={16} color={Colors.light.evening.primary} />
-            <Text style={styles.compactTitle}>Evening Read</Text>
+            <Text style={[styles.compactTitle, { color: textColor }]}>Evening Read</Text>
           </View>
         </View>
         
@@ -110,11 +116,11 @@ export default function ReadingRecommendation({ compact = false }: ReadingRecomm
   }
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
       <View style={styles.header}>
         <View style={styles.titleContainer}>
           <BookOpen size={24} color={Colors.light.evening.primary} />
-          <Text style={styles.title}>Evening Reading</Text>
+          <Text style={[styles.title, { color: textColor }]}>Evening Reading</Text>
         </View>
         
         <Pressable onPress={toggleExpanded}>
@@ -134,8 +140,8 @@ export default function ReadingRecommendation({ compact = false }: ReadingRecomm
           />
           
           <View style={styles.bookDetails}>
-            <Text style={styles.bookTitle}>{currentBook.title}</Text>
-            <Text style={styles.bookAuthor}>by {currentBook.author}</Text>
+            <Text style={[styles.bookTitle, { color: '#FFFFFF' }]}>{currentBook.title}</Text>
+            <Text style={[styles.bookAuthor, { color: '#FFFFFF' }]}>by {currentBook.author}</Text>
             <View style={styles.categoryPill}>
               <Text style={styles.categoryText}>{currentBook.category}</Text>
             </View>
@@ -144,7 +150,7 @@ export default function ReadingRecommendation({ compact = false }: ReadingRecomm
         
         {expanded && (
           <View style={styles.excerptContainer}>
-            <Text style={styles.excerptText}>"{currentBook.excerpt}"</Text>
+            <Text style={[styles.excerptText, { color: '#FFFFFF' }]}>"{currentBook.excerpt}"</Text>
           </View>
         )}
         
@@ -182,7 +188,6 @@ export default function ReadingRecommendation({ compact = false }: ReadingRecomm
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 20,
     marginVertical: 8,
@@ -193,7 +198,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   compactContainer: {
-    backgroundColor: Colors.light.card,
     borderRadius: 12,
     padding: 12,
     marginVertical: 4,
@@ -223,13 +227,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
     marginLeft: 8,
   },
   compactTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.light.text,
     marginLeft: 4,
   },
   bookContainer: {

@@ -4,6 +4,7 @@ import { Heart, PenSquare } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import * as Haptics from 'expo-haptics';
+import { MoodIcon } from '../MoodIcon';
 
 interface MoodGratitudeWidgetProps {
   compact?: boolean;
@@ -15,23 +16,6 @@ export default function MoodGratitudeWidget({ compact = false }: MoodGratitudeWi
   const latestMood = moodEntries.length > 0 ? moodEntries[0].mood : null;
   const todayDate = new Date().toISOString().split('T')[0];
   const todayGratitude = gratitudeEntries.find(entry => entry.date.startsWith(todayDate));
-  
-  const getMoodEmoji = (mood: string | null) => {
-    switch (mood) {
-      case 'terrible':
-        return '😞';
-      case 'bad':
-        return '😕';
-      case 'neutral':
-        return '😐';
-      case 'good':
-        return '🙂';
-      case 'great':
-        return '😄';
-      default:
-        return '😐';
-    }
-  };
   
   const addGratitude = () => {
     // Provide haptic feedback
@@ -52,7 +36,7 @@ export default function MoodGratitudeWidget({ compact = false }: MoodGratitudeWi
         </View>
         <View style={styles.compactContent}>
           {latestMood && (
-            <Text style={styles.compactMood}>{getMoodEmoji(latestMood)}</Text>
+            <MoodIcon mood={latestMood} size={32} style={{ marginBottom: 8 }} />
           )}
           {todayGratitude ? (
             <Text style={styles.compactGratitude} numberOfLines={1}>
@@ -78,7 +62,7 @@ export default function MoodGratitudeWidget({ compact = false }: MoodGratitudeWi
         <Text style={styles.sectionTitle}>Today's Mood</Text>
         {latestMood ? (
           <View style={styles.moodDisplay}>
-            <Text style={styles.moodEmoji}>{getMoodEmoji(latestMood)}</Text>
+            <MoodIcon mood={latestMood} size={24} style={{ marginRight: 12 }} />
             <Text style={styles.moodText}>
               {latestMood.charAt(0).toUpperCase() + latestMood.slice(1)}
             </Text>

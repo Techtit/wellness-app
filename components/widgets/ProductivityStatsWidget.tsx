@@ -26,7 +26,10 @@ export default function ProductivityStatsWidget({ compact = false }: Productivit
   
   // Tasks completed today
   const tasksCompletedToday = workTasks
-    .filter(task => task.completed && new Date(task.dueDate).toISOString().startsWith(today))
+    .filter(task => {
+      if (!task.completed || !task.dueDate) return false;
+      return new Date(task.dueDate).toISOString().startsWith(today);
+    })
     .length;
   
   // Energy level today (average if multiple entries)
@@ -51,10 +54,10 @@ export default function ProductivityStatsWidget({ compact = false }: Productivit
   
   const tasksCompleted7DayAvg = Math.round(
     workTasks
-      .filter(task => 
-        task.completed && 
-        last7Days.includes(new Date(task.dueDate).toISOString().split('T')[0])
-      )
+      .filter(task => {
+        if (!task.completed || !task.dueDate) return false;
+        return last7Days.includes(new Date(task.dueDate).toISOString().split('T')[0]);
+      })
       .length / 7
   );
   

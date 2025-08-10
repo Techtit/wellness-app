@@ -2,8 +2,9 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
 import { Award, ChevronRight } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { Colors } from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { Badge } from '@/types';
+import { useAppStore } from '@/store/appStore';
 
 interface BadgeProgressSectionProps {
   badges: Badge[];
@@ -17,35 +18,45 @@ export const BadgeProgressSection: React.FC<BadgeProgressSectionProps> = ({
   title = "Badge Progress"
 }) => {
   const router = useRouter();
+  const { currentPhase } = useAppStore();
+  
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
+  
+  // Filter badges for night phase to show specific ones
+  const displayBadges = currentPhase === 'night' 
+    ? badges.filter(badge => badge.id === 'sleep-master' || badge.id === 'reflection-master')
+    : badges;
   
   // Animation for badge progress
-  const progressAnim = React.useRef(badges.map(() => new Animated.Value(0))).current;
+  const progressAnim = React.useRef(displayBadges.map(() => new Animated.Value(0))).current;
   
   React.useEffect(() => {
     // Animate progress bars sequentially
-    badges.forEach((_, index) => {
+    displayBadges.forEach((_, index) => {
       Animated.timing(progressAnim[index], {
-        toValue: badges[index].progress / 100,
+        toValue: displayBadges[index].progress / 100,
         duration: 1000,
         delay: index * 300,
         useNativeDriver: false
       }).start();
     });
-  }, [badges]);
+  }, [displayBadges]);
   
   const navigateToProfile = () => {
     router.push('/(tabs)/profile');
   };
   
-  if (badges.length === 0) return null;
+  if (displayBadges.length === 0) return null;
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
       {showTitle && (
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.title, { color: textColor }]}>{title}</Text>
       )}
       
-      {badges.map((badge, index) => (
+      {displayBadges.map((badge, index) => (
         <View key={badge.id} style={styles.badgeItem}>
           <View 
             style={[
@@ -57,7 +68,7 @@ export const BadgeProgressSection: React.FC<BadgeProgressSectionProps> = ({
           </View>
           
           <View style={styles.badgeInfo}>
-            <Text style={styles.badgeName}>{badge.name}</Text>
+            <Text style={[styles.badgeName, { color: textColor }]}>{badge.name}</Text>
             <View style={styles.progressContainer}>
               <View style={styles.progressBar}>
                 <Animated.View 
@@ -73,7 +84,7 @@ export const BadgeProgressSection: React.FC<BadgeProgressSectionProps> = ({
                   ]} 
                 />
               </View>
-              <Text style={styles.progressText}>
+              <Text style={[styles.progressText, { color: textColor }]}>
                 {badge.currentValue}/{badge.target}
               </Text>
             </View>
@@ -85,8 +96,8 @@ export const BadgeProgressSection: React.FC<BadgeProgressSectionProps> = ({
         style={styles.viewAllButton}
         onPress={navigateToProfile}
       >
-        <Text style={styles.viewAllText}>View All Badges</Text>
-        <ChevronRight size={16} color={Colors.light.primary} />
+        <Text style={[styles.viewAllText, { color: textColor }]}>View All Badges</Text>
+        <ChevronRight size={16} color={textColor} />
       </Pressable>
     </View>
   );
@@ -94,7 +105,6 @@ export const BadgeProgressSection: React.FC<BadgeProgressSectionProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 16,
     shadowColor: '#000',
@@ -106,7 +116,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
     marginBottom: 16,
   },
   badgeItem: {
@@ -128,7 +137,6 @@ const styles = StyleSheet.create({
   badgeName: {
     fontSize: 16,
     fontWeight: '500',
-    color: Colors.light.text,
     marginBottom: 4,
   },
   progressContainer: {
@@ -149,7 +157,6 @@ const styles = StyleSheet.create({
   },
   progressText: {
     fontSize: 12,
-    color: Colors.light.subtext,
     minWidth: 40,
     textAlign: 'right',
   },
@@ -163,7 +170,6 @@ const styles = StyleSheet.create({
   viewAllText: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.light.primary,
     marginRight: 4,
   },
 });

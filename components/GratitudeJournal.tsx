@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, Pressable, ScrollView, Platform } from 'react-native';
 import { Heart, Plus, Check } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { GratitudeEntry } from '@/types';
+import { useAppStore } from '@/store/appStore';
 
 interface GratitudeJournalProps {
   entries?: GratitudeEntry[];
@@ -12,8 +13,13 @@ interface GratitudeJournalProps {
 }
 
 export default function GratitudeJournal({ entries = [], onSave, compact = false }: GratitudeJournalProps) {
+  const { currentPhase } = useAppStore();
   const [newEntry, setNewEntry] = useState('');
   const [isAdding, setIsAdding] = useState(false);
+  
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
   
   const handleAddEntry = () => {
     if (Platform.OS !== 'web') {
@@ -76,10 +82,10 @@ export default function GratitudeJournal({ entries = [], onSave, compact = false
   
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
+      <View style={[styles.compactContainer, { backgroundColor: cardColor }]}>
         <View style={styles.compactHeader}>
           <Heart size={16} color={Colors.light.primary} />
-          <Text style={styles.compactTitle}>Gratitude</Text>
+          <Text style={[styles.compactTitle, { color: textColor }]}>Gratitude</Text>
         </View>
         
         {entries.length > 0 ? (
@@ -112,11 +118,11 @@ export default function GratitudeJournal({ entries = [], onSave, compact = false
   }
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
       <View style={styles.header}>
         <View style={styles.titleContainer}>
           <Heart size={18} color={Colors.light.primary} />
-          <Text style={styles.title}>Gratitude Journal</Text>
+          <Text style={[styles.title, { color: textColor }]}>Gratitude Journal</Text>
         </View>
         
         {!isAdding && (
@@ -189,7 +195,6 @@ export default function GratitudeJournal({ entries = [], onSave, compact = false
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 16,
     shadowColor: '#000',
@@ -212,7 +217,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   addButton: {
     width: 32,
@@ -315,7 +319,6 @@ const styles = StyleSheet.create({
   
   // Compact styles
   compactContainer: {
-    backgroundColor: Colors.light.card,
     borderRadius: 12,
     padding: 12,
     shadowColor: '#000',
@@ -333,7 +336,6 @@ const styles = StyleSheet.create({
   compactTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   compactEntryContainer: {
     flex: 1,

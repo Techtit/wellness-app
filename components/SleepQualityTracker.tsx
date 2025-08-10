@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Moon, Star } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useAppStore } from '@/store/appStore';
 
 interface SleepQualityTrackerProps {
   onRate?: (rating: number) => void;
@@ -17,6 +18,11 @@ export default function SleepQualityTracker({
   compact = false
 }: SleepQualityTrackerProps) {
   const [rating, setRating] = useState(initialRating);
+  const { currentPhase } = useAppStore();
+  
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
   
   const handleRating = (value: number) => {
     if (Platform.OS !== 'web') {
@@ -37,7 +43,7 @@ export default function SleepQualityTracker({
           onPress={() => handleRating(starValue)}
           style={[
             styles.star,
-            compact && styles.compactStar
+            compact ? styles.compactStar : null
           ]}
         >
           <Star 
@@ -61,13 +67,13 @@ export default function SleepQualityTracker({
   
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
+      <View style={[styles.compactContainer, { backgroundColor: cardColor }]}>
         <View style={styles.compactHeader}>
           <View style={styles.compactTitleContainer}>
-            <Moon size={16} color={Colors.light.primary} />
-            <Text style={styles.compactTitle}>Sleep Quality</Text>
+            <Moon size={16} color={textColor} />
+            <Text style={[styles.compactTitle, { color: textColor }]}>Sleep Review</Text>
           </View>
-          <Text style={styles.compactQuality}>{getSleepQualityText()}</Text>
+          <Text style={[styles.compactQuality, { color: textColor }]}>{getSleepQualityText()}</Text>
         </View>
         
         <View style={styles.compactStarsContainer}>
@@ -78,13 +84,13 @@ export default function SleepQualityTracker({
   }
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
       <View style={styles.header}>
         <View style={styles.titleContainer}>
-          <Moon size={24} color={Colors.light.primary} />
-          <Text style={styles.title}>Sleep Quality</Text>
+          <Moon size={24} color={textColor} />
+          <Text style={[styles.title, { color: textColor }]}>Sleep Review</Text>
         </View>
-        <Text style={styles.subtitle}>How well did you sleep last night?</Text>
+        <Text style={[styles.subtitle, { color: textColor }]}>How well did you sleep last night?</Text>
       </View>
       
       <View style={styles.ratingContainer}>
@@ -92,17 +98,17 @@ export default function SleepQualityTracker({
           {renderStars()}
         </View>
         
-        <Text style={styles.ratingText}>
+        <Text style={[styles.ratingText, { color: textColor }]}>
           {getSleepQualityText()}
         </Text>
         
-        {rating > 0 && (
-          <Text style={styles.feedbackText}>
+        {rating > 0 ? (
+          <Text style={[styles.feedbackText, { color: textColor }]}>
             {rating <= 2 
               ? "Try to improve your sleep environment tonight." 
               : "Great! Keep maintaining your sleep routine."}
           </Text>
-        )}
+        ) : null}
       </View>
     </View>
   );
@@ -121,7 +127,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   compactContainer: {
-    backgroundColor: Colors.light.card,
     borderRadius: 12,
     padding: 12,
     marginVertical: 4,
@@ -152,18 +157,15 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
     marginLeft: 8,
   },
   compactTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.light.text,
     marginLeft: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: Colors.light.subtext,
   },
   ratingContainer: {
     alignItems: 'center',
@@ -185,17 +187,14 @@ const styles = StyleSheet.create({
   ratingText: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
     marginBottom: 8,
   },
   compactQuality: {
     fontSize: 14,
-    color: Colors.light.primary,
     fontWeight: '500',
   },
   feedbackText: {
     fontSize: 14,
-    color: Colors.light.subtext,
     textAlign: 'center',
   },
 });

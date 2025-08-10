@@ -1,19 +1,23 @@
 import React, { useState, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, Image, Animated } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { User, Clock, Calendar, ArrowRight, Award, ChevronRight, Target, Droplet, Wind, Sunrise, Moon, BookOpen, Heart, CheckSquare, Coffee, Sunset, BookMarked, Cloud, Flower } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { User, Clock, Calendar, ArrowRight, Award, ChevronRight, Target, Droplet, Wind, Sunrise, Moon, BookOpen, Heart, CheckSquare, Coffee, Sunset, BookMarked, Cloud, Flower, Settings } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 import { router } from 'expo-router';
-import { Colors } from '@/constants/colors';
+import Colors from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { formatTime, formatDate } from '@/utils/dateUtils';
+import { MoodIcon } from '@/components/MoodIcon';
 import { Badge, BadgeCategory } from '@/types';
 import { BadgeUnlockNotification } from '@/components/BadgeUnlockNotification';
 import { BadgeProgressSection } from '@/components/BadgeProgressSection';
+import PhaseBackgroundImage from '@/components/PhaseBackgroundImage';
 
 export default function ProfileScreen() {
-  const { userPreferences, moodEntries, badges, badgeUnlocks, newBadgeUnlocked, clearNewBadgeFlag } = useAppStore();
+  const { userPreferences, moodEntries, badges, badgeUnlocks, newBadgeUnlocked, clearNewBadgeFlag, alarmStatus } = useAppStore();
+  const insets = useSafeAreaInsets();
   const [selectedCategory, setSelectedCategory] = useState<BadgeCategory | 'all'>('all');
   const [selectedBadge, setSelectedBadge] = useState<Badge | null>(null);
   
@@ -40,25 +44,6 @@ export default function ProfileScreen() {
     return moodEntries.slice(0, 7).map((entry, index) => {
       const date = new Date(entry.date);
       
-      let moodEmoji = '😐';
-      switch (entry.mood) {
-        case 'terrible':
-          moodEmoji = '😞';
-          break;
-        case 'bad':
-          moodEmoji = '😕';
-          break;
-        case 'neutral':
-          moodEmoji = '😐';
-          break;
-        case 'good':
-          moodEmoji = '🙂';
-          break;
-        case 'great':
-          moodEmoji = '😄';
-          break;
-      }
-      
       return (
         <View key={index} style={styles.moodEntry}>
           <View style={styles.moodDate}>
@@ -66,7 +51,7 @@ export default function ProfileScreen() {
             <Text style={styles.dateText}>{formatDate(date)}</Text>
           </View>
           <View style={styles.moodContent}>
-            <Text style={styles.moodEmoji}>{moodEmoji}</Text>
+            <MoodIcon mood={entry.mood} size={24} style={{ marginRight: 12 }} />
             {entry.notes && <Text style={styles.moodNotes}>{entry.notes}</Text>}
           </View>
         </View>
@@ -212,8 +197,8 @@ export default function ProfileScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     
-    // Navigate to alarm settings
-    router.push('/alarm-time-picker');
+    // Navigate to settings page with smart alarm section parameter
+    router.push('/settings?section=smartAlarm');
   };
   
   const filteredBadges = selectedCategory === 'all' 
@@ -225,17 +210,18 @@ export default function ProfileScreen() {
   const unlockedPercentage = Math.round((unlockedBadges.length / totalBadges) * 100);
   
   return (
-    <View style={styles.container}>
+    <PhaseBackgroundImage>
       <StatusBar style="auto" />
       
-      <View style={styles.header}>
-        <Text style={styles.title}>Profile</Text>
-      </View>
-      
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: 40 + insets.bottom, paddingTop: 60 + insets.top }
+        ]}
         showsVerticalScrollIndicator={false}
       >
+        <Text style={styles.profileTitle}>Profile</Text>
+        
         <View style={styles.profileCard}>
           <View style={styles.profileHeader}>
             <View style={styles.avatarContainer}>
@@ -245,6 +231,17 @@ export default function ProfileScreen() {
               <Text style={styles.profileName}>{userPreferences.name}</Text>
               <Text style={styles.profileSubtitle}>Morning Mind User</Text>
             </View>
+            <Pressable 
+              style={styles.floatingSettingsButton}
+              onPress={() => {
+                if (Platform.OS !== 'web') {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                }
+                router.push('/settings');
+              }}
+            >
+              <Settings size={20} color={Colors.light.primary} />
+            </Pressable>
           </View>
           
           <View style={styles.badgeSummary}>
@@ -401,7 +398,7 @@ export default function ProfileScreen() {
               </View>
               <View style={styles.settingValueContainer}>
                 <Text style={styles.settingValue}>
-                  {userPreferences.wakeTimeWindow.start} - {userPreferences.wakeTimeWindow.end}
+                  {userPreferences.alarmWindowStart} - {userPreferences.alarmWindowEnd}
                 </Text>
                 <ChevronRight size={16} color={Colors.light.subtext} />
               </View>
@@ -410,15 +407,27 @@ export default function ProfileScreen() {
             <View style={styles.settingRow}>
               <View style={styles.settingLabelContainer}>
                 <Calendar size={20} color={Colors.light.primary} />
-                <Text style={styles.settingLabel}>Wake Days</Text>
+                <Text style={styles.settingLabel}>Smart Alarm</Text>
               </View>
               <Text style={styles.settingValue}>
-                {userPreferences.wakeDays.map(day => {
-                  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-                  return days[day];
-                }).join(', ')}
+                {userPreferences.enableSmartWakeup ? 
+                  (userPreferences.enableRecurringAlarms ? 'Recurring' : 'Single') : 
+                  'Disabled'
+                }
               </Text>
             </View>
+            
+            {alarmStatus?.isScheduled && (
+              <View style={styles.settingRow}>
+                <View style={styles.settingLabelContainer}>
+                  <Sunrise size={20} color={Colors.light.morning.primary} />
+                  <Text style={styles.settingLabel}>Next Alarm</Text>
+                </View>
+                <Text style={styles.settingValue}>
+                  {alarmStatus.nextAlarmTime ? formatTime(new Date(alarmStatus.nextAlarmTime)) : 'Not set'}
+                </Text>
+              </View>
+            )}
             
             <View style={styles.alarmTestButton}>
               <Text style={styles.alarmTestButtonText}>
@@ -559,7 +568,7 @@ export default function ProfileScreen() {
           </View>
         </Animated.View>
       )}
-    </View>
+    </PhaseBackgroundImage>
   );
 }
 
@@ -568,20 +577,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.light.background,
   },
-  header: {
-    paddingTop: 60,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-    backgroundColor: Colors.light.background,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: Colors.light.text,
-  },
   scrollContent: {
     paddingHorizontal: 20,
     paddingBottom: 40,
+  },
+  profileTitle: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    marginBottom: 20,
   },
   profileCard: {
     backgroundColor: Colors.light.card,
@@ -598,6 +602,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 16,
+  },
+  floatingSettingsButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: `${Colors.light.primary}15`,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 'auto',
   },
   avatarContainer: {
     width: 60,

@@ -43,7 +43,8 @@ import {
   PeriodDay,
   PhysicalMetrics,
   CheckInQuestion,
-  CheckInResponse
+  CheckInResponse,
+  AlarmStatus
 } from '@/types';
 import { updateWidgetData } from '@/utils/widgetUtils';
 
@@ -80,6 +81,7 @@ interface AppState {
   savedReadings: string[];
   savedMedia: string[];
   isFirstLaunch: boolean;
+  hasHydrated: boolean;
   
   // Badge System
   badges: Badge[];
@@ -105,10 +107,14 @@ interface AppState {
   checkInQuestions: CheckInQuestion[];
   checkInResponses: CheckInResponse[];
   
+  // Alarm System
+  alarmStatus: AlarmStatus;
+  
   // Actions
   setCognitiveStage: (stage: CognitiveStage) => void;
   setCurrentPhase: (phase: DayPhase) => void;
   setUserPreferences: (preferences: Partial<UserPreferences>) => void;
+  setAlarmStatus: (status: Partial<AlarmStatus>) => void;
   addMoodEntry: (entry: MoodEntry) => void;
   setCurrentRoutine: (routine: DailyRoutine) => void;
   updateRoutineItem: (itemId: string, completed: boolean) => void;
@@ -234,9 +240,12 @@ const DEFAULT_USER_PREFERENCES: UserPreferences = {
   socialActivitiesPreferred: true,
   enableBadges: true,
   showBadgeProgress: true,
-  enableSmartWakeup: true,
+  enableSmartWakeup: false, // Changed default to false to prevent unwanted alarms
   enableGentleWakeup: true,
   enableAlarmVibration: true,
+  enableRecurringAlarms: false, // Also set recurring to false by default
+  alarmWindowStart: "07:00",
+  alarmWindowEnd: "07:30",
   // New preferences
   enableSunlightReminders: true,
   enableMoodMusicSync: true,
@@ -788,6 +797,7 @@ export const useAppStore = create<AppState>()(
       savedReadings: [],
       savedMedia: [],
       isFirstLaunch: true,
+      hasHydrated: false,
       
       // Badge System
       badges: DEFAULT_BADGES,
@@ -812,6 +822,12 @@ export const useAppStore = create<AppState>()(
       // Mind Check-In
       checkInQuestions: DEFAULT_CHECK_IN_QUESTIONS,
       checkInResponses: [],
+      
+      // Alarm System
+      alarmStatus: {
+        isScheduled: false,
+        nextAlarmTime: null,
+      },
       
       setCognitiveStage: (stage) => {
         // Get current time to check if it's night time
@@ -851,6 +867,11 @@ export const useAppStore = create<AppState>()(
           
           return { userPreferences: updatedPreferences };
         }),
+      
+      setAlarmStatus: (status) => 
+        set((state) => ({
+          alarmStatus: { ...state.alarmStatus, ...status }
+        })),
       
       addMoodEntry: (entry) => 
         set((state) => {
@@ -1992,7 +2013,10 @@ export const useAppStore = create<AppState>()(
             .filter(session => session.date.startsWith(new Date().toISOString().split('T')[0]))
             .reduce((total, session) => total + (session.completed ? session.duration : 0), 0),
           tasksCompletedToday: state.workTasks
-            .filter(task => task.completed && new Date(task.dueDate).toISOString().split('T')[0] === new Date().toISOString().split('T')[0])
+            .filter(task => {
+              if (!task.completed || !task.dueDate) return false;
+              return new Date(task.dueDate).toISOString().split('T')[0] === new Date().toISOString().split('T')[0];
+            })
             .length,
           
           // Quote Widget
@@ -2047,6 +2071,17 @@ export const useAppStore = create<AppState>()(
     {
       name: 'morning-mind-storage',
       storage: createJSONStorage(() => AsyncStorage),
+      onRehydrateStorage: () => (state, error) => {
+        if (error) {
+          console.error('🚨 Store hydration error:', error);
+        } else {
+          console.log('✅ Store hydrated successfully');
+          // Mark store as hydrated
+          if (state) {
+            state.hasHydrated = true;
+          }
+        }
+      },
       partialize: (state) => ({
         userPreferences: state.userPreferences,
         moodEntries: state.moodEntries,
@@ -2070,6 +2105,7 @@ export const useAppStore = create<AppState>()(
         savedReadings: state.savedReadings,
         savedMedia: state.savedMedia,
         isFirstLaunch: state.isFirstLaunch,
+        hasHydrated: state.hasHydrated,
         badges: state.badges,
         badgeProgress: state.badgeProgress,
         badgeUnlocks: state.badgeUnlocks,

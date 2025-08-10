@@ -224,13 +224,16 @@ export const getQuoteOfTheDay = (): DailyQuote => {
   // Combine all quotes
   const allQuotes = [...MORNING_QUOTES, ...WORK_QUOTES, ...EVENING_QUOTES, ...LEISURE_QUOTES, ...NIGHT_QUOTES];
   
-  // Get a random quote
+  // Get a random quote and add category
   const randomIndex = Math.floor(Math.random() * allQuotes.length);
-  return allQuotes[randomIndex];
+  return {
+    ...allQuotes[randomIndex],
+    category: 'daily'
+  };
 };
 
 export const getPhaseAppropriateQuote = (phase: DayPhase): DailyQuote => {
-  let quotes: DailyQuote[] = [];
+  let quotes: { text: string; author: string; }[] = [];
   let category = '';
   
   switch (phase) {
@@ -259,7 +262,7 @@ export const getPhaseAppropriateQuote = (phase: DayPhase): DailyQuote => {
       category = 'morning';
   }
   
-  // Get a random quote
+  // Get a random quote and add category
   const randomIndex = Math.floor(Math.random() * quotes.length);
   return {
     ...quotes[randomIndex],

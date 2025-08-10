@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, Pressable, Platform } from 'react-native';
 import { Check } from 'lucide-react-native';
-import Colors from '@/constants/colors';
+import Colors, { getPhaseCardColor, getPhaseCardTextColor } from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { getTodayISODate } from '@/utils/dateUtils';
 import * as Haptics from 'expo-haptics';
@@ -17,9 +17,13 @@ export default function MorningJournal({
   title = "Morning Journal",
   prompt = "How do you want to feel today?"
 }: MorningJournalProps) {
-  const { journalEntries, addJournalEntry } = useAppStore();
+  const { journalEntries, addJournalEntry, currentPhase } = useAppStore();
   const [text, setText] = useState('');
   const [saved, setSaved] = useState(false);
+  
+  // Get phase-aware colors
+  const cardColor = getPhaseCardColor(currentPhase);
+  const textColor = getPhaseCardTextColor(currentPhase);
   
   // Check if we already have an entry for today
   const todayEntry = journalEntries.find(
@@ -54,9 +58,9 @@ export default function MorningJournal({
   
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
+      <View style={[styles.compactContainer, { backgroundColor: cardColor }]}>
         <View style={styles.compactHeader}>
-          <Text style={styles.compactTitle}>{title}</Text>
+          <Text style={[styles.compactTitle, { color: textColor }]}>{title}</Text>
           {saved && <Check size={16} color={Colors.light.success} />}
         </View>
         
@@ -86,9 +90,9 @@ export default function MorningJournal({
   }
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: cardColor }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.title, { color: textColor }]}>{title}</Text>
         {saved && <Check size={18} color={Colors.light.success} />}
       </View>
       
@@ -122,7 +126,6 @@ export default function MorningJournal({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.light.card,
     borderRadius: 16,
     padding: 20,
     shadowColor: '#000',
@@ -132,7 +135,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   compactContainer: {
-    backgroundColor: Colors.light.card,
     borderRadius: 12,
     padding: 12,
     shadowColor: '#000',
@@ -156,12 +158,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   compactTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   prompt: {
     fontSize: 14,
